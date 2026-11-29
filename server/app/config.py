@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
@@ -18,6 +19,8 @@ class Settings(BaseSettings):
     allowed_origin: str = "http://localhost:5173"  # comma-separated for several
     mongodb_uri: str = "mongodb://localhost:27017"
     db_name: str = "ghartak"
+    jwt_secret: str = Field(min_length=32)  # no default on purpose: the server refuses to start without one
+    token_days: int = 30  # patients use the app at home for weeks
 
 
 settings = Settings()

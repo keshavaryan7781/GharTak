@@ -4,16 +4,16 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
-from slowapi.util import get_remote_address
 from starlette.exceptions import HTTPException
 
 from app.config import settings
 from app.db import connect_db
 from app.errors import ApiError
 from app.lang import LANGUAGES
+from app.limiter import limiter
+from app.routers import auth
 
 MAX_BODY_BYTES = 200_000
 
@@ -26,7 +26,6 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="GharTak API", version="0.1.0", lifespan=lifespan)
-limiter = Limiter(key_func=get_remote_address, default_limits=["30/minute"])
 app.state.limiter = limiter
 
 
@@ -47,8 +46,8 @@ app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origin.split(","),
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -88,3 +87,6 @@ async def health():
 @app.get("/api/languages")
 async def languages():
     return {"languages": [{"code": code, **info} for code, info in LANGUAGES.items()]}
+
+
+app.include_router(auth.router)

@@ -7,3 +7,5 @@ slowapi==0.1.10
 pytest==9.2.0
 httpx==0.29.0
 beanie==2.2.0
+pyjwt==2.15.1
+bcrypt==5.0.0

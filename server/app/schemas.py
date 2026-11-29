@@ -201,3 +201,45 @@ class VisitDocuments(Camel):
     local_doctor_letter_doctor_lang: str
     asha_report_patient_lang: str
     patient_schedule_patient_lang: str
+    # ---------- accounts
+class LocalDoctor(Camel):
+    name: str
+    clinic: str | None = None
+    phone: str | None = None
+
+
+class Asha(Camel):
+    name: str
+    phone: str | None = None
+
+
+class RegisterDoctor(Camel):
+    name: str = Field(min_length=1)
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=72)  # bcrypt reads at most 72 bytes
+    hospital: str = Field(min_length=1)
+    department: str = Field(min_length=1)
+    languages: list[str] = ["en"]
+    preferred_language: str = "en"
+    registration_number: str | None = None
+
+
+class RegisterPatient(Camel):
+    name: str = Field(min_length=1)
+    phone: str = Field(pattern=r"^\d{10}$")
+    pin: str = Field(pattern=r"^\d{4,6}$")
+    language: str
+    age: int | None = Field(None, ge=0, le=120)
+    sex: Sex | None = None
+    home_district: str | None = None
+    home_state: str | None = None
+    local_doctor: LocalDoctor | None = None
+    asha: Asha | None = None
+    caregiver_name: str | None = None
+    consent: Literal[True]  # registration is refused unless the patient agreed
+
+
+class Login(Camel):
+    role: Literal["doctor", "patient"]
+    login: str = Field(min_length=1)  # email for doctors, phone for patients
+    secret: str = Field(min_length=1, max_length=72)  # password for doctors, PIN for patients

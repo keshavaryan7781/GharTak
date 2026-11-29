@@ -5,8 +5,7 @@ from beanie import Document, Indexed, PydanticObjectId
 from pydantic import ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from app.schemas import Camel, DoctorPlan, IntakeResult, PatientPlan, Sex, TeachbackResult, VisitDocuments
-
+from app.schemas import Asha, Camel, DoctorPlan, IntakeResult, LocalDoctor, PatientPlan, Sex, TeachbackResult, VisitDocuments
 
 def now() -> datetime:
     return datetime.now(timezone.utc)
@@ -34,15 +33,7 @@ class Doctor(Base):
         name = "doctors"
 
 
-class LocalDoctor(Camel):
-    name: str
-    clinic: str | None = None
-    phone: str | None = None
 
-
-class Asha(Camel):
-    name: str
-    phone: str | None = None
 
 
 class Patient(Base):

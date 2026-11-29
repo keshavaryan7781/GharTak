@@ -16,3 +16,8 @@
 - hospitals collection, interpreter turns, checklist, snaps and strip checks are deferred until their Should/Could features; Mongo needs no migration to add them.
 - Time slots are morning/afternoon/evening/night (final plan).
 - HomeSummary and Case removed; end-of-visit output is VisitDocuments (local doctor letter, ASHA report, patient schedule).
+- Login: one POST /api/auth/login with role + login (email or phone) + secret (password or PIN). Patients: 10-digit phone + 4–6 digit PIN.
+- Passwords/PINs hashed with bcrypt; JWT (HS256) login tokens valid 30 days; JWT_SECRET required (server won't start without it).
+- Login rate limit 5/minute per IP (PIN brute force); everything else 30/minute.
+- Duplicate email/phone → 409 ALREADY_REGISTERED; wrong login → 401 WRONG_LOGIN (same message for unknown user and wrong secret).
+- Doctor codes: DR- + 4 characters without 0/O/1/I; demo doctor fixed at DR-DEMO1.
