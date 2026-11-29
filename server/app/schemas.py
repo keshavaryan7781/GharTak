@@ -9,7 +9,7 @@ class Camel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
-Slot = Literal["morning", "afternoon", "night"]
+Slot = Literal["morning", "afternoon", "evening", "night"]
 Food = Literal["before_food", "after_food", "with_food", "not_specified"]
 Sex = Literal["M", "F", "O"]
 
@@ -188,30 +188,16 @@ class Patient(Camel):
     language: str
 
 
-class HomeSummary(Camel):
+# ---------- F5: end-of-visit documents
+class Patient(Camel):
+    display_name: str
+    age: int | None = None
+    sex: Sex | None = None
+    home_district: str | None = None
+    language: str
+
+
+class VisitDocuments(Camel):
     local_doctor_letter_doctor_lang: str
-    patient_care_plan_patient_lang: str
-
-
-class HomeSummaryRequest(Camel):
-    patient: Patient
-    intake: IntakeResult
-    doctor_plan: DoctorPlan
-    doctor_language: str = "en"
-    hospital_info: str = "Demo Medical College"
-
-
-# ---------- the client's saved Case (for Import validation)
-class Case(Camel):
-    id: str
-    created_at: str
-    patient: Patient
-    doctor_language: str = "en"
-    intake: IntakeResult | None = None
-    intake_transcripts: list[str] = []
-    patient_confirmed: bool = False
-    doctor_plan: DoctorPlan | None = None
-    patient_plan: PatientPlan | None = None
-    plan_approved: bool = False
-    teachback_attempts: list[TeachbackResult] = []
-    home_summary: HomeSummary | None = None
+    asha_report_patient_lang: str
+    patient_schedule_patient_lang: str

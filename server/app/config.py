@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     gemini_model_fast: str = "gemini-3.5-flash-lite"
     gemini_model_strong: str = "gemini-3.8-flash"
     allowed_origin: str = "http://localhost:5173"  # comma-separated for several
+    mongodb_uri: str = "mongodb://localhost:27017"
+    db_name: str = "ghartak"
 
 
 settings = Settings()

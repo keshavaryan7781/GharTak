@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,12 +11,21 @@ from slowapi.util import get_remote_address
 from starlette.exceptions import HTTPException
 
 from app.config import settings
+from app.db import connect_db
 from app.errors import ApiError
 from app.lang import LANGUAGES
 
 MAX_BODY_BYTES = 200_000
 
-app = FastAPI(title="GharTak API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    client = await connect_db()  # runs once, when the server starts
+    yield                         # the server handles requests while paused here
+    await client.close()          # runs once, when the server stops
+
+
+app = FastAPI(title="GharTak API", version="0.1.0", lifespan=lifespan)
 limiter = Limiter(key_func=get_remote_address, default_limits=["30/minute"])
 app.state.limiter = limiter
 
@@ -53,7 +64,7 @@ async def on_bad_request(_: Request, e: RequestValidationError):
 
 
 @app.exception_handler(RateLimitExceeded)
-def on_rate_limit(_: Request, e: RateLimitExceeded):  # must be plain def: slowapi ignores async handlers
+def on_rate_limit(_: Request, e: RateLimitExceeded):  # must stay plain def: slowapi ignores async handlers
     return error(429, "RATE_LIMITED", "Too many requests. Please wait a minute.")
 
 

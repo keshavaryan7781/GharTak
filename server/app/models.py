@@ -1,0 +1,112 @@
+from datetime import datetime, timezone
+from typing import Annotated, Literal
+
+from beanie import Document, Indexed, PydanticObjectId
+from pydantic import ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+from app.schemas import Camel, DoctorPlan, IntakeResult, PatientPlan, Sex, TeachbackResult, VisitDocuments
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Base(Document):
+    # Same camelCase rule as schemas.py, so stored documents look like the API JSON.
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    created_at: datetime = Field(default_factory=now)
+
+
+# ---------- people
+class Doctor(Base):
+    name: str
+    email: Annotated[str, Indexed(unique=True)]
+    password_hash: str
+    hospital: str
+    department: str
+    languages: list[str] = ["en"]
+    preferred_language: str = "en"
+    doctor_code: Annotated[str, Indexed(unique=True)]  # e.g. DR-7K3Q, shown at the OPD door
+    registration_number: str | None = None  # not verified
+
+    class Settings:
+        name = "doctors"
+
+
+class LocalDoctor(Camel):
+    name: str
+    clinic: str | None = None
+    phone: str | None = None
+
+
+class Asha(Camel):
+    name: str
+    phone: str | None = None
+
+
+class Patient(Base):
+    name: str
+    phone: Annotated[str, Indexed(unique=True)]
+    pin_hash: str
+    age: int | None = None
+    sex: Sex | None = None
+    home_district: str | None = None
+    home_state: str | None = None
+    language: str
+    local_doctor: LocalDoctor | None = None
+    asha: Asha | None = None
+    caregiver_name: str | None = None
+    consent_at: datetime  # registration is refused without consent
+
+    class Settings:
+        name = "patients"
+
+
+# ---------- one hospital visit
+VisitStatus = Literal[
+    "waiting", "summary_ready", "in_consultation", "plan_draft", "plan_approved",
+    "patient_accepted", "in_hospital_steps", "completed", "home_care",
+]
+
+
+class Intake(Camel):
+    transcripts: list[str] = []
+    summary: IntakeResult | None = None
+    readback: str | None = None
+    confirmed: bool = False
+
+
+class PlanState(Camel):
+    version: int = 0
+    source: Literal["dictation", "photo"] | None = None
+    doctor_plan: DoctorPlan | None = None
+    patient_plan: PatientPlan | None = None
+    consistency_ok: bool = False
+    approved: bool = False
+    approved_at: datetime | None = None
+
+
+class Acceptance(Camel):
+    accepted: bool = False
+    plan_version: int | None = None
+    times_played: int = 0
+
+
+class Visit(Base):
+    patient_id: PydanticObjectId
+    doctor_id: PydanticObjectId
+    hospital: str
+    token_number: int
+    status: VisitStatus = "waiting"
+    patient_language: str
+    doctor_language: str = "en"
+    intake: Intake = Intake()
+    plan: PlanState = PlanState()
+    quick_checks: list[TeachbackResult] = []
+    acceptance: Acceptance = Acceptance()
+    documents: VisitDocuments | None = None
+    updated_at: datetime = Field(default_factory=now)
+
+    class Settings:
+        name = "visits"
