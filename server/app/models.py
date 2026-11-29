@@ -14,7 +14,7 @@ def now() -> datetime:
 
 class Base(Document):
     # Same camelCase rule as schemas.py, so stored documents look like the API JSON.
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    model_config = ConfigDict(alias_generator=lambda f: "_id" if f == "id" else to_camel(f), populate_by_name=True)
     created_at: datetime = Field(default_factory=now)
 
 

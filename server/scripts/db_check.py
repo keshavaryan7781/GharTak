@@ -12,8 +12,8 @@ async def main():
 
     doc = await Doctor(**fields, email="check@demo.test", doctor_code="DR-CHECK").insert()
     found = await Doctor.find_one(Doctor.doctor_code == "DR-CHECK")
+    assert found.id == doc.id, "id did not survive the round-trip"
     print("saved and found:", found.name, found.id)
-
     try:
         await Doctor(**fields, email="check@demo.test", doctor_code="DR-CHECK2").insert()
         print("PROBLEM: duplicate email was allowed")
