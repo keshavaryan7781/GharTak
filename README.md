@@ -1,73 +1,292 @@
-GharTak ("All the Way Home")Voice-first healthcare communication companion for interstate patients in India.Translators help the patient be understood. GharTak makes sure the patient understands too — all the way home.Built for India Runs on Voice (Scaler × Wispr Flow) — Healthcare Track.OverviewMillions of rural and semi-urban patients travel across Indian states for specialized hospitals (e.g., West Bengal to Vellore, Bihar to Delhi) where they do not speak the hospital's language. Existing tools mostly stop at one-way symptom translation.GharTak closes the full communication loop:The patient is understood: Caregiver speaks symptoms in their native language → verified via native read-back → delivered as a 30-second English Doctor Card with original phrases and ambiguity flags.The patient understands: Doctor dictates the medication plan in English → verified via English back-translation and deterministic number-locking → spoken to the patient in their native language → verified via voice Quick Check (teach-back) before acceptance.Care continues back home: Generates printable, A4-ready handoff documents for the local district doctor (English), ASHA worker (native language), and patient (daily schedule).System Architecture                       ┌────────────────────────── Wispr Flow (Voice → Text in focused boxes)
-                       │
-┌───────────────┐  ┌───▼───────────────────────────────────────────┐
-│ Patient Phone │─▶│  React Frontend (Vite + Tailwind + Zustand)   │
-│ (360px+ UI)   │  │  • Patient Flow (Join, Story, Plan, Print)    │
-├───────────────┤  │  • Doctor Flow (Queue, Summary, Plan Editor)  │
-│ Doctor Laptop │─▶│  • TanStack Query (3s polling) + Web Speech   │
-└───────────────┘  └──────────────────────┬────────────────────────┘
-                                          │ REST JSON (HTTP)
-                                          ▼
-                   ┌───────────────────────────────────────────────┐
-                   │  FastAPI Backend (Python 3.11 + Uvicorn)      │
-                   │  • JWT Auth & Role-Based Access Control       │
-                   │  • Visit Lifecycle & Status Guards            │
-                   │  • Gemini AI Orchestrator (JSON + Retries)    │
-                   │  • Safety Layer (Zero-Drift Number Locking)   │
-                   └──────────────┬────────────────────┬───────────┘
-                                  │ Beanie ODM         │ google-genai
-                                  ▼                    ▼
-                   ┌─────────────────────┐  ┌──────────────────────┐
-                   │ MongoDB (Docker)    │  │ Google Gemini API    │
-                   │ • doctors           │  │ • Fast & Strong      │
-                   │ • patients          │  │   model tiers        │
-                   │ • visits            │  │ • Structured JSON    │
-                   └─────────────────────┘  └──────────────────────┘
-Tech StackBackend (server/)Framework: Python 3.11, FastAPI, UvicornDatabase & ODM: MongoDB (running on Docker) with Beanie ODM (async Pydantic-native ODM)AI Layer: Google Gemini API via the official google-genai Python SDK (temperature: 0, strict JSON output, 30s timeout, 1 validation retry, plus a mock mode for UI development)Validation & Security: Pydantic v2, JWT authentication, password/PIN hashing, CORS, and strict role/participant guardsTesting: pytest + synthetic prompt-evaluation harnessFrontend (client/)Framework: React (Vite), JavaScript, React RouterStyling: Tailwind CSS v4, shadcn/ui, Plus Jakarta Sans + Noto Sans Bengali / Noto Sans Devanagari + JetBrains MonoState & Data: Zustand (auth & UI state), TanStack Query (API requests & 3-second polling)Voice Input / Output: Wispr Flow (OS-level voice keyboard) + Browser Web Speech API (window.speechSynthesis with large-text fallback)Printing: @media print A4 layouts via window.print()Core Workflow (MVP Scope)registered → waiting → summary_ready → in_consultation → plan_draft → plan_approved → patient_accepted → completed
-Role Registration & Doctor Code: Doctors register and receive a unique OPD code (e.g., DR-DEMO1). Patients register with phone + PIN, preferred language, and home district, then join the doctor's queue using the doctor code.Pre-Visit Intake & Read-Back (Human Gate 1): Patient dictates symptoms via Wispr Flow → Gemini extracts an English summary while preserving original phrases/idioms and flagging ambiguities → Patient hears a 2–4 sentence native read-back and taps Yes or Fix It.Doctor Review & Plan Dictation: Doctor views the token-ordered queue and 30-second Pre-Visit Summary Card, then dictates the medication plan in English. Missing doses or durations are marked unclear (never guessed).Zero-Drift Translation & Approval (Human Gate 2): Gemini translates plan instructions into the patient's language and generates an English back-translation. Backend code deterministically copies all doses, timings, and durations by ID; any mismatch returns 422 PLAN_MISMATCH and blocks approval. The patient never sees an unapproved plan.Plan Player, Quick Check & Acceptance: Patient listens to the Morning / Afternoon / Night schedule, repeats it back via Wispr Flow, receives targeted re-explanations for any wrong/missing items, and taps Yes, I understood.Printable End-of-Visit Documents: Generates three clean A4 printable sheets: English local-doctor referral letter, native-language ASHA worker report, and patient daily schedule.Safety & Privacy GuardrailsGuardrailImplementationNo Diagnosis or PrescribingSystem prompts forbid medical diagnosis, triage scoring, or inventing instructions; red flags are worded "Patient mentioned…"Two Mandatory Human GatesPatient confirms read-back before doctor review; doctor approves plan before patient visibility. Editing an approved plan resets approval and acceptance.Numbers Cannot DriftDoses, timings, food relations, and durations are copied by deterministic Python code, never regenerated by the LLM. Mismatches trigger 422 PLAN_MISMATCH.Unclear Never GuessedMissing or ambiguous plan values become null / unclear and are highlighted for doctor review.Visible AI AttributionPersistent safety disclaimer banner on every screen and "AI draft — verify" badges on all AI-generated blocks.PrivacySynthetic patient data only; patient text is never written to server logs; strict participant-only access control per visit.Repository Structureghartak/
-├── docker-compose.yml        # MongoDB container setup for local development
-├── contract/                 # Shared API schemas & example JSON payloads
-├── server/                   # FastAPI + Beanie + Gemini backend
+# GharTak
+
+**Voice-First Healthcare Communication Companion**
+
+[![React](https://img.shields.io/badge/React-18+-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Docker_Container-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Beanie](https://img.shields.io/badge/ODM-Beanie_Async-2E7D32?style=flat-square)](https://beanie-odm.dev/)
+[![Gemini API](https://img.shields.io/badge/AI-Google_Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+
+GharTak ("all the way home") is a voice-first clinical communication web application built for patients who travel across states for hospital treatment and do not speak the hospital's language. Instead of stopping at one-way symptom translation, GharTak closes the full consultation loop: **patient story & read-back → 30-second English doctor summary → safety-locked bilingual care plan → voice teach-back verification → printable local-doctor and ASHA handoff documents.**
+
+---
+
+## Core Engineering Highlights
+
+- **Deterministic Zero-Drift Number Locking (`422 PLAN_MISMATCH`):** When generating the patient's native-language medication plan, the LLM outputs simplified prose keyed by item ID (`m1`, `t1`, `w1`). Server-side Python code copies exact dosages, timings, food relations, and durations directly from the doctor's structured plan and blocks approval with `422 PLAN_MISMATCH` if any field or count drifts.
+- **Two Mandatory Human Gates:** Unverified AI output never crosses between roles. **Gate 1** requires the patient to hear and confirm a 2–4 sentence native read-back (`Yes / Fix`) before the doctor's queue receives the summary; **Gate 2** requires the doctor to review an English back-translation and explicitly click **Approve** before the patient can see or hear the care plan.
+- **Voice-First Input & Output (Zero Speech-API Lock-In):** Caregivers (native language) and doctors (English) dictate naturally into high-contrast focused textareas via **Wispr Flow** (desktop & Android), while patients listen to read-backs, schedules, and re-explanations through the browser **Web Speech API (`speechSynthesis`)** with large-text fallback.
+- **Closed-Loop Voice Teach-Back (Quick Check):** After listening to the approved plan (with play count tracked), the patient explains the regimen back in their own words. The backend grades every plan item (`correct`, `wrong`, `missing`, `unclear`), flags dose/timing/warning errors as high severity, and re-explains only the missed items until understood.
+- **Dual-Tier Gemini Orchestration:** A unified FastAPI AI orchestrator routes requests across fast and strong Gemini models via `google-genai` with strict JSON schemas, `temperature: 0`, a 30-second timeout, and 1 error-aware auto-retry—backed by a complete mock layer so frontend and backend develop in parallel.
+- **Privacy & Clinical Boundaries:** Synthetic demo data only, role-based JWT access control, strict visit state-machine enforcement (`409 INVALID_STATUS`), no patient text written to server logs, and visible `"AI draft — verify"` badges on every AI-generated block.
+
+---
+
+## System Architecture
+
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│                       VOICE INPUT LAYER (Wispr Flow)                       │
+│  Patient / Caregiver (Native Speech)  |  Doctor (English Speech)           │
+│  Types directly into focused textareas across desktop & Android            │
+└─────────────────────────────────────┬──────────────────────────────────────┘
+                                      │
+                                      ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│                REACT FRONTEND — LUCKY ALI (Vite + Tailwind)                │
+│  • Patient Area (360px+): Doctor Code, Story + Read-back, Plan Player,     │
+│    Quick Check (Teach-back), Accept Gate, Printable A4 Documents           │
+│  • Doctor Area: Token Queue, 30s Pre-Visit Summary, Plan Dictation/Editor, │
+│    English Back-Translation Review, Approve Gate                           │
+│  • State: Zustand (Auth/UI) + TanStack Query (3s Polling) + Web Speech TTS │
+└─────────────────────────────────────┬──────────────────────────────────────┘
+                                      │ HTTPS JSON (Bearer JWT)
+                                      ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│               FASTAPI BACKEND — KESHAV ARYAN (Python 3.11+)                │
+│  • Modules: Auth (Role JWT), Visits Lifecycle, Reports, Mock Fixtures      │
+│  • AI Orchestrator: Strict JSON, Temp 0, 30s Timeout, 1 Auto-Retry         │
+│  • Safety Layer: Code-Locked Dosage/Timing Copy (422 PLAN_MISMATCH Guard), │
+│    Unclear-Never-Guessed, Access Control, Zero Patient Text in Logs        │
+└──────────────────┬──────────────────────────────────────┬──────────────────┘
+                   │ Beanie ODM                           │ google-genai SDK
+                   ▼                                      ▼
+┌──────────────────────────────────┐      ┌──────────────────────────────────┐
+│      MONGODB (Docker Container)  │      │        GOOGLE GEMINI API         │
+│  • doctors (unique doctor_code)  │      │  • Fast Model: Read-back,        │
+│  • patients (PIN + preferences)  │      │    Dictation, End-of-Visit Docs  │
+│  • visits (full visit lifecycle) │      │  • Strong Model: Pre-Visit Card, │
+│  • hospitals (seeded demo data)  │      │    Patient Plan, Quick Check     │
+└──────────────────────────────────┘      └──────────────────────────────────┘
+```
+
+### Visit Lifecycle State Machine
+
+```text
+registered ──► waiting ──► summary_ready ──► in_consultation ──► plan_draft
+                                                                      │
+completed ◄── patient_accepted ◄── plan_approved ◄────────────────────┘
+```
+
+> Any post-approval edit by the doctor automatically resets the visit to `plan_draft` and clears prior patient acceptance.
+
+---
+
+## Safety & Validation Architecture
+
+| Guardrail | Enforcement Layer | Behavior |
+| :--- | :--- | :--- |
+| **No Diagnosis or Prescribing** | AI Orchestrator Prompts | System instructions restrict Gemini to structuring, translating, simplifying, and comparing stated clinical input only |
+| **Numbers Locked by Code** | Safety Layer (P6) | Doses, timings, food relations, and durations are merged in Python by item ID; any drift returns `422 PLAN_MISMATCH` |
+| **Unclear Never Guessed** | Plan Parser (P4) | Unspoken or missing doses/durations are marked `null` / `"unclear"` and highlighted in the doctor's editor |
+| **Doctor Approval Gate** | Visits Service | Patient endpoints never expose unapproved plan drafts; approval requires passing consistency checks |
+| **Language Tier Honesty** | Languages Registry | Languages are tagged `verified` or `experimental`; experimental languages show a doctor warning and enforce read-back + quick check |
+| **Strict Access Control** | FastAPI Dependencies | Every visit route verifies JWT identity, role, visit ownership, and valid state transitions (`403` / `409`) |
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend (`client/`)** | React (Vite), JavaScript, React Router, Tailwind CSS v4, shadcn/ui, Zustand, TanStack Query (3s polling), Browser Web Speech API (`speechSynthesis`), `@media print` |
+| **Backend (`server/`)** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, Role-Based JWT Auth, Passlib/bcrypt |
+| **Database** | MongoDB 7 (Docker container), Beanie ODM (async MongoDB driver) |
+| **AI & Voice** | Google Gemini API (`google-genai` Python SDK — Fast & Strong tiers), Wispr Flow (voice-to-text) |
+| **Testing** | Vitest (frontend), pytest + synthetic prompt evaluation harness (backend) |
+
+---
+
+## Frontend Design System
+
+- **Theme ("Warm Clinical Clarity"):** High-contrast light palette built for hospital lighting and clean A4 printouts (`#F8FAFC` canvas, `#FFFFFF` cards, `#0F766E` teal primary actions, `#0F172A` ink text, `#15803D` verified states, `#B45309` AI draft/unclear alerts, `#B91C1C` mismatch/danger warnings).
+- **Typography:** `Plus Jakarta Sans` (English UI), `Noto Sans Bengali` & `Noto Sans Devanagari` (zero letter-spacing so Indic conjuncts render intact), and `JetBrains Mono` (doctor codes, tokens, and dosages).
+- **Patient Ergonomics:** Phone-first (`360px+`), minimum `18px` body text, `48px+` tap targets, one task per screen, and audio Play buttons on every instruction block.
+
+---
+
+## Project Structure
+
+```text
+GharTak/
+├── client/                         # React Frontend — Lucky Ali
+│   ├── src/
+│   │   ├── api/                    # Fetch/Axios client, Bearer auth, endpoint wrappers
+│   │   ├── store/                  # Zustand stores (useAuthStore, useVisitUIStore)
+│   │   ├── hooks/                  # useVisitPolling (3s), useSpeechOut (TTS)
+│   │   ├── components/             # SafetyBanner, AiDraftBadge, VoiceTextarea, SpeakButton, ErrorAlert
+│   │   ├── pages/
+│   │   │   ├── auth/               # LoginPage, RegisterPage
+│   │   │   ├── patient/            # JoinVisit, StoryReadback, Waiting, PlanCheck, Documents
+│   │   │   └── doctor/             # Queue, Summary, PlanEditor
+│   │   ├── App.jsx                 # Role-guarded React Router configuration
+│   │   └── index.css               # Tailwind v4 @theme + @media print stylesheet
+│   └── package.json
+├── server/                         # FastAPI Backend & AI — Keshav Aryan
 │   ├── app/
-│   │   ├── core/             # Config, security (JWT/hashing), CORS, error codes
-│   │   ├── db/               # MongoDB connection & Beanie document initialization
-│   │   ├── models/           # Beanie documents (Doctor, Patient, Visit) & Pydantic schemas
-│   │   ├── routes/           # Auth, Visits, Intake, Plan, Quick-Check, Documents
-│   │   ├── services/         # Gemini AI orchestrator, prompt templates, safety checks, mock layer
-│   │   └── main.py           # FastAPI application entrypoint
-│   ├── tests/                # pytest unit & route tests (numbers-locked, status rules, RBAC)
-│   ├── requirements.txt
-│   └── .env.example
-└── client/                   # React (Vite) + Tailwind + Zustand frontend
-    ├── src/
-    │   ├── api/              # Fetch client & endpoint wrappers
-    │   ├── store/            # Zustand stores (auth, visit UI)
-    │   ├── hooks/            # 3s polling hook & Web Speech TTS hook
-    │   ├── components/       # SafetyBanner, AiDraftBadge, VoiceTextarea, SpeakButton, ErrorAlert
-    │   ├── pages/            # auth/ (2), patient/ (5), doctor/ (3)
-    │   ├── App.jsx
-    │   └── index.css         # Tailwind v4 theme + Indic typography + @media print
-    ├── package.json
-    └── .env.example
-API Reference (Core Endpoints)AreaMethod & EndpointDescriptionHealthGET /api/health · GET /api/languagesServer status & supported language tiersAuthPOST /api/auth/register/doctor · POST /api/auth/register/patient · POST /api/auth/login · GET /api/meRole-based registration, login, and profileVisits & QueuePOST /api/visits · GET /api/visits/{id} · GET /api/doctor/queue · GET /api/patient/visitsJoin by doctor code, fetch visit state, token queueIntakePOST /api/visits/{id}/intake · POST /api/visits/{id}/confirm-storySymptom extraction, read-back, and Gate 1 confirmationPlan & ApprovalPOST /api/visits/{id}/plan/dictation · PATCH /api/visits/{id}/plan · POST /api/visits/{id}/plan/approveDictate, edit, validate consistency, and Gate 2 approvePatient VerificationPOST /api/visits/{id}/played · POST /api/visits/{id}/quick-check · POST /api/visits/{id}/acceptTrack audio plays, teach-back grading, and acceptanceDocumentsPOST /api/visits/{id}/documents · POST /api/visits/{id}/completeGenerate 3 printable reports and close visitStandard Error Codes401 UNAUTHORIZED — Missing or expired JWT token.403 FORBIDDEN — Role mismatch or caller is not a participant of the visit.404 DOCTOR_CODE_NOT_FOUND — Invalid doctor code entered by patient.409 INVALID_STATUS — Action attempted out of visit lifecycle order.422 PLAN_MISMATCH — Safety check detected a dose/timing drift; approval blocked.502 AI_OUTPUT_INVALID / 504 AI_TIMEOUT — Gemini validation failed after retry or timed out.Local Setup & Running the PrototypePrerequisitesDocker & Docker Compose (for MongoDB)Python 3.11+Node.js 18+Google Gemini API Key (optional if running with LLM_PROVIDER=mock)Wispr Flow installed on desktop/Android for voice dictation1. Start MongoDB on DockerFrom the repository root, start the MongoDB container:docker compose up -d
-(Example docker-compose.yml service runs mongo:7 on port 27017 with a persistent local volume.)2. Run the FastAPI Backend (server/)cd server
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-Create server/.env from .env.example:MONGODB_URI=mongodb://localhost:27017
-MONGODB_DB_NAME=ghartak
-JWT_SECRET=change-me-to-a-long-random-secret
-JWT_EXPIRE_MINUTES=1440
+│   │   ├── api/                    # Auth, Visits, Doctor Queue, Reports routers
+│   │   ├── models/                 # Beanie ODM documents & Pydantic schemas
+│   │   ├── services/               # AI Orchestrator, Safety Layer, Mock Provider
+│   │   ├── prompts/                # Versioned JSON prompt templates (P1, P2, P4, P6, P7, P12)
+│   │   └── main.py                 # FastAPI entrypoint, CORS, limits, error handlers
+│   └── requirements.txt
+└── contract/                       # Shared API contracts & mock JSON examples
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** `v20+`
+- **Python** `3.11+`
+- **Docker** (for running MongoDB locally)
+- **Google Gemini API Key** (optional when running in mock mode)
+- **Wispr Flow** installed on desktop/Android for live voice dictation
+
+### 1. Clone the Repository
+
+```bash
+git clone [https://github.com/lucky-ali-786/GharTak.git](https://github.com/lucky-ali-786/GharTak.git)
+cd GharTak
+```
+
+### 2. Start MongoDB on Docker
+
+```bash
+docker run -d \
+  --name ghartak-mongo \
+  -p 27017:27017 \
+  -v ghartak_mongo_data:/data/db \
+  mongo:7
+```
+
+Verify the container is running:
+
+```bash
+docker ps --filter "name=ghartak-mongo"
+```
+
+### 3. Configure & Launch Backend (`server/`)
+
+Create `server/.env`:
+
+```env
+APP_ENV=development
+HOST=0.0.0.0
+PORT=8000
 CORS_ORIGINS=http://localhost:5173
-LLM_PROVIDER=gemini              # Use "mock" to run without API calls
-GEMINI_API_KEY=your_gemini_api_key_here
+
+# MongoDB (Docker)
+MONGODB_URI=mongodb://127.0.0.1:27017
+MONGODB_DB_NAME=ghartak
+
+# Authentication
+JWT_SECRET=your_super_secret_jwt_key
+JWT_EXPIRY_MINUTES=1440
+
+# Google Gemini API
+LLM_MODE=gemini                # Set to "mock" for offline UI testing
+GEMINI_API_KEY=your_gemini_api_key
 GEMINI_FAST_MODEL=gemini-3.5-flash-lite
 GEMINI_STRONG_MODEL=gemini-3.8-flash
-Start the Uvicorn server:uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-Interactive Swagger API docs will be available at http://localhost:8000/docs.3. Run the React Frontend (client/)cd client
+```
+
+Install dependencies and run FastAPI:
+
+```bash
+cd server
+python -m venv .venv
+source .venv/bin/activate     # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Interactive Swagger docs will be available at `http://localhost:8000/docs`.
+
+### 4. Configure & Launch Frontend (`client/`)
+
+Create `client/.env`:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+> **Testing on a phone over Wi-Fi?** Replace `localhost` with your laptop's LAN IP (e.g., `http://192.168.1.12:8000`) and ensure Uvicorn is running with `--host 0.0.0.0`.
+
+Install dependencies and start Vite:
+
+```bash
+cd client
 npm install
-Create client/.env:VITE_API_URL=http://localhost:8000
-(If testing from a mobile phone on the same Wi-Fi, replace localhost with your laptop's LAN IP, e.g., http://192.168.1.12:8000.)Start the Vite dev server:npm run dev
-Open http://localhost:5173 in your browser.Running Backend Testscd server
-pytest
-Covers deterministic number-locking (planConsistency), visit status transition rules, and role-based access control.DisclaimerGharTak is a communication aid prototype built with synthetic patient data for demonstration purposes. It is not a medical device, does not provide clinical diagnoses or prescriptions, and is not clinically validated. The treating doctor's instructions are always final.
+npm run dev
+```
+
+Open `http://localhost:5173` in two browser windows (or laptop + Android phone) to run the Doctor and Patient views side by side.
+
+---
+
+## API Overview
+
+### Health & Authentication
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Server & DB health check |
+| `GET` | `/api/languages` | Public | Supported languages and `verified` / `experimental` tiers |
+| `POST` | `/api/auth/register/doctor` | Public | Register doctor and generate unique `doctor_code` |
+| `POST` | `/api/auth/register/patient` | Public | Register patient (phone + PIN, language, district, local doctor/ASHA, consent) |
+| `POST` | `/api/auth/login` | Public | Authenticate role and issue JWT token |
+| `GET` | `/api/me` | JWT | Fetch authenticated user profile |
+
+### Consultation Workflow (Must-Have Core)
+| Method | Endpoint | Role | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/visits` | Patient | Join doctor's queue using `doctor_code` (e.g., `DR-DEMO1`) |
+| `GET` | `/api/doctor/queue` | Doctor | Fetch token-ordered patient queue with summary badges |
+| `GET` | `/api/visits/{id}` | Both | Fetch role-filtered visit state (polled every 3s) |
+| `POST` | `/api/visits/{id}/intake` | Patient | Submit native symptom story → English summary + native read-back |
+| `POST` | `/api/visits/{id}/confirm-story` | Patient | **Human Gate 1:** Confirm read-back (`Yes / Fix`) |
+| `POST` | `/api/visits/{id}/plan/dictation` | Doctor | Parse dictated English plan into structured table + `unclear` items |
+| `PATCH` | `/api/visits/{id}/plan` | Doctor | Edit medicines/tests/warnings and regenerate native plan + back-translation |
+| `POST` | `/api/visits/{id}/plan/approve` | Doctor | **Human Gate 2:** Run consistency check and approve plan for patient |
+| `POST` | `/api/visits/{id}/played` | Patient | Record native audio playback count |
+| `POST` | `/api/visits/{id}/quick-check` | Patient | Grade spoken teach-back per item and return targeted re-explanations |
+| `POST` | `/api/visits/{id}/accept` | Patient | Record explicit patient confirmation (`"Yes, I understood"`) |
+| `POST` | `/api/visits/{id}/documents` | Both | Generate 3 printable documents (Local Doctor English, ASHA Native, Patient Schedule) |
+| `POST` | `/api/visits/{id}/complete` | Doctor | Mark consultation complete |
+
+### Standardized Error Codes
+| HTTP Code | Error Key | Handling |
+| :--- | :--- | :--- |
+| `404` | `DOCTOR_CODE_NOT_FOUND` | Invalid doctor code entered during visit join |
+| `409` | `INVALID_STATUS` | Action attempted out of workflow order |
+| `422` | `PLAN_MISMATCH` | AI modified a dose or timing; approval blocked until regenerated |
+| `502` | `AI_OUTPUT_INVALID` | Gemini failed schema validation after retry |
+| `504` | `AI_TIMEOUT` | AI request exceeded 30-second timeout |
+
+---
+
+## End-to-End Verification Flow (Seeded Demo)
+
+Run this sequence with the seeded synthetic patient (**Ratan M.**, 52, Murshidabad) and doctor code **`DR-DEMO1`**:
+
+1. **Join & Intake:** Log in as patient, enter `DR-DEMO1`, and dictate the Bengali symptom story via Wispr Flow (*two months of "gas", chest pressure `"বুকে চাপ"`, sweating on stairs*).
+2. **Human Gate 1:** Play the Bengali read-back audio and tap **Yes**; verify the patient appears in the Doctor Queue with a `"Summary Ready"` badge and ambiguity flags.
+3. **Zero-Drift Plan Guard:** Dictate the treatment plan in English, edit a dose, confirm `422 PLAN_MISMATCH` blocks un-synced approval, regenerate the Bengali plan + English back-translation, and click **Approve**.
+4. **Teach-Back Catch:** On the patient screen, play the Bengali schedule, then dictate *"aspirin at night"* while skipping warning signs during Quick Check—verify high-severity error flags trigger targeted re-explanations and turn green on retry.
+5. **Accept & Print:** Tap **Yes, I understood**, open **Documents**, and verify all 3 end-of-visit reports format cleanly in A4 print preview (`window.print()`).
+
+---
+
+## Team
+
+- **Lucky Ali** — Frontend Engineering (React, Zustand, TanStack Query, Tailwind CSS)  
+  [GitHub](https://github.com/lucky-ali-786) · [LinkedIn](https://linkedin.com/in/lucky-ali-82b499331)
+- **Keshav Aryan** — Backend & AI Engineering (FastAPI, Beanie, MongoDB, Gemini API)
+
+## License
+
+This project is licensed under the MIT License.
