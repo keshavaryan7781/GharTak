@@ -6,6 +6,6 @@ from app.models import Doctor, Patient, Visit
 
 
 async def connect_db() -> AsyncMongoClient:
-    client = AsyncMongoClient(settings.mongodb_uri)
+    client = AsyncMongoClient(settings.mongodb_uri, tz_aware=True)
     await init_beanie(database=client[settings.db_name], document_models=[Doctor, Patient, Visit])
     return client

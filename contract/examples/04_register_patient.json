@@ -27,7 +27,7 @@
     "body": {
       "token": "<token>",
       "user": {
-        "createdAt": "2026-11-30T13:35:48.943585Z",
+        "createdAt": "2026-11-30T13:40:02.605658Z",
         "name": "Ratan M. (synthetic)",
         "phone": "9000000001",
         "age": 52,
@@ -45,7 +45,7 @@
           "phone": null
         },
         "caregiverName": "Sujoy (synthetic)",
-        "consentAt": "2026-11-30T13:35:48.943558Z",
+        "consentAt": "2026-11-30T13:40:02.605628Z",
         "id": "<id-2>",
         "role": "patient"
       }

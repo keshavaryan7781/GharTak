@@ -8,7 +8,7 @@
   "response": {
     "status": 200,
     "body": {
-      "createdAt": "2026-11-30T13:35:49.627000",
+      "createdAt": "2026-11-30T13:40:03.289000Z",
       "patientId": "<id-2>",
       "doctorId": "<id-1>",
       "hospital": "Demo Medical College, Vellore",
@@ -152,7 +152,7 @@
         },
         "consistencyOk": true,
         "approved": true,
-        "approvedAt": "2026-11-30T13:35:49.685000"
+        "approvedAt": "2026-11-30T13:40:03.345000Z"
       },
       "quickChecks": [],
       "acceptance": {
@@ -161,7 +161,7 @@
         "timesPlayed": 0
       },
       "documents": null,
-      "updatedAt": "2026-11-30T13:35:49.685000",
+      "updatedAt": "2026-11-30T13:40:03.345000Z",
       "id": "<id-3>",
       "patientLanguageTier": "verified",
       "doctor": {
