@@ -1,0 +1,9 @@
+# GharTak backend: Python 3.11 + FastAPI. Started by docker-compose.yml at the repo root.
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8080
+# --proxy-headers: behind nginx, rate limits must see each user's IP, not nginx's
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--forwarded-allow-ips", "*"]

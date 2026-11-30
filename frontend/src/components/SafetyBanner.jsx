@@ -1,10 +1,16 @@
 import React from 'react';
-import { ShieldAlert } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { KeyRound, ShieldAlert } from 'lucide-react';
+import { getHealth } from '../api/endpoints.js';
 
 /**
- * Persistent clinical safety disclaimer displayed on every screen.
+ * Persistent clinical safety disclaimer displayed on every screen,
+ * plus a notice when the server runs without a Gemini key (demo answers, not real AI).
  */
 export function SafetyBanner() {
+  const { data: health } = useQuery({ queryKey: ['health'], queryFn: getHealth, staleTime: 60_000, retry: 1 });
+  const demoMode = health?.llmMode === 'mock';
+
   return (
     <div
       role="note"
@@ -17,6 +23,14 @@ export function SafetyBanner() {
           Communication aid only — not medical advice. Always confirm medicines and urgent symptoms with your doctor.
         </p>
       </div>
+      {demoMode ? (
+        <div className="mx-auto mt-1 flex max-w-6xl items-center gap-2 text-xs sm:text-sm font-semibold leading-snug text-amber-950">
+          <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>
+            Demo mode: no Gemini API key set. AI answers are fixed sample answers (Bengali demo case). Set GEMINI_API_KEY to use real AI.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

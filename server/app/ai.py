@@ -25,7 +25,7 @@ def idiom_hints() -> list[dict]:
 
 
 def live() -> bool:
-    return settings.llm_mode == "live"
+    return settings.ai_mode == "live"
 
 
 async def summarize_story(transcripts: list[str], patient_lang: str, doctor_lang: str) -> IntakeResult:  # P1

@@ -1,6 +1,7 @@
 import { useAuthStore } from '../store/useAuthStore.js';
 import { mapApiError } from '../utils/clinicalLogic.js';
 
+// Empty = same address as the page (Docker: nginx on port 3000 forwards /api to the server).
 const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
 // The in-browser fake backend (localEngine.js) invents clinical content and skips every server safety check.
 // It runs ONLY when explicitly switched on for offline UI work, never as a silent fallback.
@@ -31,9 +32,6 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
   if (USE_LOCAL_ENGINE) {
     const { handleLocalApiRequest } = await import('./localEngine.js');
     return handleLocalApiRequest(method, path, body, token);
-  }
-  if (!API_BASE_URL) {
-    throw new ApiClientError({ status: 0, code: 'NO_SERVER_URL', message: 'VITE_API_URL is not set. Add it to frontend/.env.local.' });
   }
 
   const controller = new AbortController();

@@ -1,0 +1,38 @@
+# GharTak: one command starts everything.  docker compose up --build   then open http://localhost:3000
+# Works with no .env and no keys (demo mode). Put GEMINI_API_KEY in a .env file next to this one for real AI.
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  server:
+    build: ./server
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      DB_NAME: ghartak
+      LLM_MODE: ${LLM_MODE:-auto}          # auto = real Gemini if GEMINI_API_KEY is set, otherwise demo answers
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:-}          # empty = random per start (logins reset on restart)
+      SEED_DEMO: "true"                    # synthetic demo logins: doctor@demo.test / demo-doctor-1, 9000000001 / 1234
+      ALLOWED_ORIGIN: http://localhost:3000
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

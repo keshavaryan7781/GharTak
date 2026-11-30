@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -10,6 +11,7 @@ from starlette.exceptions import HTTPException
 
 from app.config import settings
 from app.db import connect_db
+from app.demo import create_demo_accounts
 from app.errors import ApiError
 from app.lang import LANGUAGES
 from app.limiter import limiter
@@ -21,6 +23,8 @@ MAX_BODY_BYTES = 200_000
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     client = await connect_db()  # runs once, when the server starts
+    if settings.seed_demo and await create_demo_accounts(replace=False):
+        logging.getLogger("ghartak").warning("created the synthetic demo accounts (doctor@demo.test, 9000000001)")
     yield                         # the server handles requests while paused here
     await client.close()          # runs once, when the server stops
 
@@ -81,7 +85,8 @@ async def on_crash(_: Request, e: Exception):
 @app.get("/api/health")
 @limiter.exempt
 async def health():
-    return {"ok": True, "llmMode": settings.llm_mode}
+    # llmMode "mock" = no Gemini key: the screens show a "demo mode / key not set" notice
+    return {"ok": True, "llmMode": settings.ai_mode, "aiKeySet": bool(settings.gemini_api_key)}
 
 
 @app.get("/api/languages")
