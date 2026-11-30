@@ -1,6 +1,0 @@
-{
-  "name": "GharTak",
-  "description": "Voice-first clinical communication workspace connecting patients and doctors from symptom intake through verified care plans and take-home documents.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
