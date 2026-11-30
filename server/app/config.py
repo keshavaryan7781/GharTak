@@ -1,7 +1,9 @@
+import logging
+import secrets
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
@@ -10,17 +12,38 @@ CONTRACT_DIR = SERVER_DIR.parent / "contract"
 
 
 class Settings(BaseSettings):
+    # Every value has a safe default: the app must start with no .env file and no keys (hackathon rule).
     model_config = SettingsConfigDict(env_file=SERVER_DIR / ".env", extra="ignore")
 
-    llm_mode: Literal["live", "mock"] = "mock"
+    llm_mode: Literal["auto", "live", "mock"] = "auto"  # auto: real Gemini if a key is set, else demo answers
     gemini_api_key: str = ""
-    gemini_model_fast: str = "gemini-3.5-flash-lite"
-    gemini_model_strong: str = "gemini-3.8-flash"
-    allowed_origin: str = "http://localhost:5173"  # comma-separated for several
+    # Comma-separated fallback lists: the next model is tried when one is busy (see gemini.py).
+    gemini_model_fast: str = "gemini-3.1-flash-lite,gemini-3.5-flash-lite"
+    gemini_model_strong: str = "gemini-3.1-flash-lite,gemini-3.8-flash,gemini-3.5-flash-lite"
+    allowed_origin: str = "http://localhost:5173,http://localhost:3000"  # comma-separated for several
     mongodb_uri: str = "mongodb://localhost:27017"
     db_name: str = "ghartak"
-    jwt_secret: str = Field(min_length=32)  # no default on purpose: the server refuses to start without one
+    jwt_secret: str = Field("", validate_default=True)
     token_days: int = 30  # patients use the app at home for weeks
+    seed_demo: bool = False  # create the synthetic demo accounts at startup if they don't exist
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def secret_or_random(cls, value: str) -> str:
+        if not value:
+            logging.getLogger("ghartak").warning(
+                "JWT_SECRET not set: using a random one, so logins reset when the server restarts")
+            return secrets.token_urlsafe(48)
+        if len(value) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 characters")
+        return value
+
+    @property
+    def ai_mode(self) -> Literal["live", "mock"]:
+        """What the app actually uses. 'live' without a key answers 'AI_UNAVAILABLE: key not set'."""
+        if self.llm_mode == "auto":
+            return "live" if self.gemini_api_key else "mock"
+        return self.llm_mode
 
 
 settings = Settings()

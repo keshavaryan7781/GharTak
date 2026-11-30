@@ -139,93 +139,61 @@ GharTak/
 
 ## Getting Started
 
-### Prerequisites
+### Quick start: one command (Docker)
 
-- **Node.js** `v20+`
-- **Python** `3.11+`
-- **Docker** (for running MongoDB locally)
-- **Google Gemini API Key** (optional when running in mock mode)
-- **Wispr Flow** installed on desktop/Android for live voice dictation
-
-### 1. Clone the Repository
+Needs only **Docker** (Docker Desktop on Mac/Windows).
 
 ```bash
-git clone [https://github.com/lucky-ali-786/GharTak.git](https://github.com/lucky-ali-786/GharTak.git)
+git clone https://github.com/keshavaryan7781/GharTak.git
 cd GharTak
+docker compose up --build
 ```
 
-### 2. Start MongoDB on Docker
+Open **http://localhost:3000**. That's it.
+
+- **No `.env` and no API key needed.** Without a key the app runs in **demo mode**: every screen works, AI answers are fixed sample answers (the Bengali demo case), and a banner says *"Demo mode: no Gemini API key set"*.
+- **Real AI:** create a `.env` file next to `docker-compose.yml` (copy `.env.example`) with `GEMINI_API_KEY=your_key`, then run `docker compose up --build` again.
+- **Demo logins (synthetic, created automatically):** doctor `doctor@demo.test` / `demo-doctor-1` (doctor code `DR-DEMO1`); patient `9000000001` / PIN `1234`. Or register new accounts.
+- Use a normal window for the doctor and a private/incognito window for the patient to run both sides at once.
+- Stop with `Ctrl + C`, or `docker compose down`. Port 3000 busy? `WEB_PORT=3100 docker compose up --build`.
+
+What runs: `web` (React app + nginx on port 3000, forwards `/api` to the backend), `server` (FastAPI on 8080, internal), `mongo` (MongoDB 8, internal).
+
+### Manual setup (for development)
+
+Prerequisites: **Python 3.11**, **Node.js 22+**, **Docker** (for MongoDB).
+
+**1. MongoDB**
 
 ```bash
-docker run -d \
-  --name ghartak-mongo \
-  -p 27017:27017 \
-  -v ghartak_mongo_data:/data/db \
-  mongo:7
+docker run -d --name ghartak-mongo -p 27017:27017 mongo:8
 ```
 
-Verify the container is running:
-
-```bash
-docker ps --filter "name=ghartak-mongo"
-```
-
-### 3. Configure & Launch Backend (`server/`)
-
-Create `server/.env`:
-
-```env
-APP_ENV=development
-HOST=0.0.0.0
-PORT=8000
-CORS_ORIGINS=http://localhost:5173
-
-# MongoDB (Docker)
-MONGODB_URI=mongodb://127.0.0.1:27017
-MONGODB_DB_NAME=ghartak
-
-# Authentication
-JWT_SECRET=your_super_secret_jwt_key
-JWT_EXPIRY_MINUTES=1440
-
-# Google Gemini API
-LLM_MODE=gemini                # Set to "mock" for offline UI testing
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_FAST_MODEL=gemini-3.5-flash-lite
-GEMINI_STRONG_MODEL=gemini-3.8-flash
-```
-
-Install dependencies and run FastAPI:
+**2. Backend (`server/`)**
 
 ```bash
 cd server
-python -m venv .venv
-source .venv/bin/activate     # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env          # optional: add GEMINI_API_KEY; everything else has working defaults
+.venv/bin/python -m scripts.seed
+.venv/bin/uvicorn app.main:app --port 8080
 ```
 
-Interactive Swagger docs will be available at `http://localhost:8000/docs`.
+API docs: `http://localhost:8080/docs`. Settings (all optional): `LLM_MODE` (`auto` | `live` | `mock`, default `auto` = real AI only if a key is set), `GEMINI_API_KEY`, `GEMINI_MODEL_FAST` / `GEMINI_MODEL_STRONG` (comma-separated fallback lists), `JWT_SECRET` (32+ characters; random if empty), `MONGODB_URI`, `DB_NAME`, `ALLOWED_ORIGIN`.
 
-### 4. Configure & Launch Frontend (`client/`)
+Tests: `.venv/bin/python -m pytest -q` (no API key needed). Real-AI check: `.venv/bin/python -m scripts.live_check`.
 
-Create `client/.env`:
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
-> **Testing on a phone over Wi-Fi?** Replace `localhost` with your laptop's LAN IP (e.g., `http://192.168.1.12:8000`) and ensure Uvicorn is running with `--host 0.0.0.0`.
-
-Install dependencies and start Vite:
+**3. Frontend (`frontend/`)**
 
 ```bash
-cd client
+cd frontend
 npm install
+echo "VITE_API_URL=http://localhost:8080" > .env.local
 npm run dev
 ```
 
-Open `http://localhost:5173` in two browser windows (or laptop + Android phone) to run the Doctor and Patient views side by side.
+Open `http://localhost:3000`.
 
 ---
 

@@ -78,3 +78,13 @@ def test_sentence_must_state_the_dose(plan, draft):
     assert any("does not say the dose 75" in i for i in draft_issues(plan, draft))
     draft.medicines[0].text_patient_lang = "Aspirin 50 mg once a day"  # wrong dose
     assert any("does not say the dose 75" in i for i in draft_issues(plan, draft))
+
+
+def test_app_starts_without_any_settings(monkeypatch):
+    """Hackathon rule: no .env and no keys must still start (demo mode, random login secret)."""
+    from app.config import Settings
+    for var in ("LLM_MODE", "GEMINI_API_KEY", "JWT_SECRET"):
+        monkeypatch.delenv(var, raising=False)
+    s = Settings(_env_file=None)
+    assert s.ai_mode == "mock" and len(s.jwt_secret) >= 32
+    assert Settings(_env_file=None, gemini_api_key="x").ai_mode == "live"

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# local dev setting points at localhost:8080; in Docker the API is on the same address
+.env.local
+.env.*.local

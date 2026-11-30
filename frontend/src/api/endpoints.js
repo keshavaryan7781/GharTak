@@ -30,6 +30,10 @@ async function step(visitId, path, options) {
 }
 
 // ---------- Auth & reference
+export function getHealth() {
+  return apiRequest('/api/health');
+}
+
 export async function getLanguages() {
   const data = await apiRequest('/api/languages');
   return { languages: data.languages.map(toUiLanguage) };
