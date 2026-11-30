@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "auth": null,
+    "body": {
+      "role": "doctor",
+      "login": "doctor@demo.test",
+      "secret": "demo-doctor-1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "token": "<token>",
+      "user": {
+        "createdAt": "2026-11-30T13:35:48.720000",
+        "name": "Dr. Priya (synthetic)",
+        "email": "doctor@demo.test",
+        "hospital": "Demo Medical College, Vellore",
+        "department": "Cardiology",
+        "languages": [
+          "en",
+          "ta"
+        ],
+        "preferredLanguage": "en",
+        "doctorCode": "DR-LXUP",
+        "registrationNumber": null,
+        "id": "<id-1>",
+        "role": "doctor"
+      }
+    }
+  }
+}

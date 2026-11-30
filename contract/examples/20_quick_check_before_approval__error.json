@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/visits/<id-3>/quick-check",
+    "auth": "Bearer <token>",
+    "body": {
+      "transcript": "..."
+    }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": "INVALID_STATUS",
+      "detail": "Not possible while the visit is 'plan_draft'."
+    }
+  }
+}

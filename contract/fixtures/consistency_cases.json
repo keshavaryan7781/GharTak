@@ -1,0 +1,1617 @@
+{
+  "_about": "Each case: doctorPlan + patientPlan. expectOk=true means the numbers match. The server (safety.plan_issues) and the client (planConsistency.js) must both give this verdict. Compare medicines by position: medicineId, name, doseAmount, doseUnit, timesPerDay, foodRelation, durationDays, timing as a set; counts of medicines/tests/warningSigns; test/sign ids; followUp.when.",
+  "cases": [
+    {
+      "name": "valid",
+      "expectOk": true,
+      "issueMentions": null,
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "valid: same time slots in another order",
+      "expectOk": true,
+      "issueMentions": null,
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 2,
+            "timing": [
+              "morning",
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 2,
+            "timing": [
+              "night",
+              "morning"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "dropped one of two time slots",
+      "expectOk": false,
+      "issueMentions": "timing",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 2,
+            "timing": [
+              "morning",
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 2,
+            "timing": [
+              "morning"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed dose",
+      "expectOk": false,
+      "issueMentions": "dose_amount",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 150.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed unit",
+      "expectOk": false,
+      "issueMentions": "dose_unit",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "tablet",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed times per day",
+      "expectOk": false,
+      "issueMentions": "times_per_day",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 2,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed timing",
+      "expectOk": false,
+      "issueMentions": "timing",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed food relation",
+      "expectOk": false,
+      "issueMentions": "food_relation",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "before_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed duration",
+      "expectOk": false,
+      "issueMentions": "duration_days",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": 7,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "medicine missing (count mismatch)",
+      "expectOk": false,
+      "issueMentions": "medicines",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "warning sign missing",
+      "expectOk": false,
+      "issueMentions": "warning signs",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "test missing",
+      "expectOk": false,
+      "issueMentions": "tests",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    },
+    {
+      "name": "changed follow-up",
+      "expectOk": false,
+      "issueMentions": "follow-up",
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      },
+      "patientPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 75.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch",
+            "textPatientLang": "অ্যাসপিরিন (Aspirin) ৭৫ মিলিগ্রাম — দিনে ১ বার, দুপুরে খাওয়ার পরে।"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet",
+            "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B",
+            "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+          }
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately",
+            "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+          }
+        ],
+        "nextStepsPatientLang": [
+          "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+        ],
+        "lifestylePatientLang": [
+          "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+        ],
+        "followUp": {
+          "when": "In 3 weeks",
+          "where": null
+        },
+        "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+        "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+      }
+    }
+  ]
+}

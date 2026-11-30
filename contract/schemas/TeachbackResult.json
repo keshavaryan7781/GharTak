@@ -1,0 +1,98 @@
+{
+  "$defs": {
+    "TeachbackItem": {
+      "properties": {
+        "refId": {
+          "title": "Refid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "correct",
+            "wrong",
+            "missing",
+            "unclear"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "high",
+            "low"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "whatPatientSaid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Whatpatientsaid"
+        },
+        "reExplanationPatientLang": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reexplanationpatientlang"
+        }
+      },
+      "required": [
+        "refId",
+        "status",
+        "severity"
+      ],
+      "title": "TeachbackItem",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/TeachbackItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "extras": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Extras",
+      "type": "array"
+    },
+    "at": {
+      "title": "At",
+      "type": "string"
+    },
+    "transcript": {
+      "title": "Transcript",
+      "type": "string"
+    },
+    "allHighSeverityCorrect": {
+      "title": "Allhighseveritycorrect",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "items",
+    "at",
+    "transcript",
+    "allHighSeverityCorrect"
+  ],
+  "title": "TeachbackResult",
+  "type": "object"
+}

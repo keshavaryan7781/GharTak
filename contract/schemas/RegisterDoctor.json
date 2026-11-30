@@ -1,0 +1,66 @@
+{
+  "properties": {
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "email": {
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "title": "Email",
+      "type": "string"
+    },
+    "password": {
+      "maxLength": 72,
+      "minLength": 8,
+      "title": "Password",
+      "type": "string"
+    },
+    "hospital": {
+      "minLength": 1,
+      "title": "Hospital",
+      "type": "string"
+    },
+    "department": {
+      "minLength": 1,
+      "title": "Department",
+      "type": "string"
+    },
+    "languages": {
+      "default": [
+        "en"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Languages",
+      "type": "array"
+    },
+    "preferredLanguage": {
+      "default": "en",
+      "title": "Preferredlanguage",
+      "type": "string"
+    },
+    "registrationNumber": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Registrationnumber"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "password",
+    "hospital",
+    "department"
+  ],
+  "title": "RegisterDoctor",
+  "type": "object"
+}

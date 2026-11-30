@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "Asha": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Asha",
+      "type": "object"
+    },
+    "LocalDoctor": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "clinic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clinic"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "LocalDoctor",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "phone": {
+      "pattern": "^\\d{10}$",
+      "title": "Phone",
+      "type": "string"
+    },
+    "pin": {
+      "pattern": "^\\d{4,6}$",
+      "title": "Pin",
+      "type": "string"
+    },
+    "language": {
+      "title": "Language",
+      "type": "string"
+    },
+    "age": {
+      "anyOf": [
+        {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Age"
+    },
+    "sex": {
+      "anyOf": [
+        {
+          "enum": [
+            "M",
+            "F",
+            "O"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sex"
+    },
+    "homeDistrict": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Homedistrict"
+    },
+    "homeState": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Homestate"
+    },
+    "localDoctor": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LocalDoctor"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "asha": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Asha"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "caregiverName": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Caregivername"
+    },
+    "consent": {
+      "const": true,
+      "title": "Consent",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "phone",
+    "pin",
+    "language",
+    "consent"
+  ],
+  "title": "RegisterPatient",
+  "type": "object"
+}

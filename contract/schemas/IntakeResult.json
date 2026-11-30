@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "Flag": {
+      "properties": {
+        "type": {
+          "enum": [
+            "ambiguity",
+            "missing",
+            "red_flag_mentioned"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "suggestedQuestionDoctorLang": {
+          "title": "Suggestedquestiondoctorlang",
+          "type": "string"
+        },
+        "suggestedQuestionPatientLang": {
+          "title": "Suggestedquestionpatientlang",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "reason",
+        "suggestedQuestionDoctorLang",
+        "suggestedQuestionPatientLang"
+      ],
+      "title": "Flag",
+      "type": "object"
+    },
+    "OriginalPhrase": {
+      "properties": {
+        "original": {
+          "description": "Exactly as the patient said it, in their script",
+          "title": "Original",
+          "type": "string"
+        },
+        "literal": {
+          "title": "Literal",
+          "type": "string"
+        },
+        "possibleMeanings": {
+          "description": "Symptom level only, never a disease",
+          "items": {
+            "type": "string"
+          },
+          "title": "Possiblemeanings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "original",
+        "literal",
+        "possibleMeanings"
+      ],
+      "title": "OriginalPhrase",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "insufficient"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "insufficientMessage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Insufficientmessage"
+    },
+    "chiefComplaint": {
+      "default": "",
+      "title": "Chiefcomplaint",
+      "type": "string"
+    },
+    "hpi": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Hpi",
+      "type": "array"
+    },
+    "currentMedicines": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Currentmedicines",
+      "type": "array"
+    },
+    "allergies": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "const": "not_mentioned",
+          "type": "string"
+        }
+      ],
+      "default": "not_mentioned",
+      "title": "Allergies"
+    },
+    "originalPhrases": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/OriginalPhrase"
+      },
+      "title": "Originalphrases",
+      "type": "array"
+    },
+    "flags": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Flag"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "detectedLanguage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Detectedlanguage"
+    },
+    "languageConfidence": {
+      "default": 0.0,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Languageconfidence",
+      "type": "number"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "IntakeResult",
+  "type": "object"
+}

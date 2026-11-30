@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "auth": null,
+    "body": {
+      "role": "patient",
+      "login": "9000000001",
+      "secret": "0000"
+    }
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": "WRONG_LOGIN",
+      "detail": "Phone/email or PIN/password is wrong."
+    }
+  }
+}

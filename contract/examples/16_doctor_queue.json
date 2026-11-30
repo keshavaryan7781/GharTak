@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/doctor/queue",
+    "auth": "Bearer <token>",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "queue": [
+        {
+          "id": "<id-3>",
+          "tokenNumber": 1,
+          "status": "summary_ready",
+          "summaryReady": true,
+          "patientLanguage": "bn",
+          "patient": {
+            "name": "Ratan M. (synthetic)",
+            "age": 52,
+            "sex": "M",
+            "language": "bn",
+            "homeDistrict": "Murshidabad"
+          }
+        }
+      ]
+    }
+  }
+}

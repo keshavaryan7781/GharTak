@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/visits/<id-3>/played",
+    "auth": "Bearer <token>",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "timesPlayed": 1
+    }
+  }
+}

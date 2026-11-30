@@ -1,0 +1,176 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/languages",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "nativeName": "English",
+          "ttsLang": "en-IN",
+          "tier": "verified"
+        },
+        {
+          "code": "bn",
+          "name": "Bengali",
+          "nativeName": "বাংলা",
+          "ttsLang": "bn-IN",
+          "tier": "verified"
+        },
+        {
+          "code": "hi",
+          "name": "Hindi",
+          "nativeName": "हिन्दी",
+          "ttsLang": "hi-IN",
+          "tier": "verified"
+        },
+        {
+          "code": "as",
+          "name": "Assamese",
+          "nativeName": "অসমীয়া",
+          "ttsLang": "as-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "brx",
+          "name": "Bodo",
+          "nativeName": "बड़ो",
+          "ttsLang": "brx-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "doi",
+          "name": "Dogri",
+          "nativeName": "डोगरी",
+          "ttsLang": "doi-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "gu",
+          "name": "Gujarati",
+          "nativeName": "ગુજરાતી",
+          "ttsLang": "gu-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "kn",
+          "name": "Kannada",
+          "nativeName": "ಕನ್ನಡ",
+          "ttsLang": "kn-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "ks",
+          "name": "Kashmiri",
+          "nativeName": "کٲشُر",
+          "ttsLang": "ks-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "kok",
+          "name": "Konkani",
+          "nativeName": "कोंकणी",
+          "ttsLang": "kok-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "mai",
+          "name": "Maithili",
+          "nativeName": "मैथिली",
+          "ttsLang": "mai-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "ml",
+          "name": "Malayalam",
+          "nativeName": "മലയാളം",
+          "ttsLang": "ml-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "mni",
+          "name": "Manipuri",
+          "nativeName": "মৈতৈলোন্",
+          "ttsLang": "mni-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "mr",
+          "name": "Marathi",
+          "nativeName": "मराठी",
+          "ttsLang": "mr-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "ne",
+          "name": "Nepali",
+          "nativeName": "नेपाली",
+          "ttsLang": "ne-NP",
+          "tier": "experimental"
+        },
+        {
+          "code": "or",
+          "name": "Odia",
+          "nativeName": "ଓଡ଼ିଆ",
+          "ttsLang": "or-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "pa",
+          "name": "Punjabi",
+          "nativeName": "ਪੰਜਾਬੀ",
+          "ttsLang": "pa-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "sa",
+          "name": "Sanskrit",
+          "nativeName": "संस्कृतम्",
+          "ttsLang": "sa-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "sat",
+          "name": "Santali",
+          "nativeName": "ᱥᱟᱱᱛᱟᱲᱤ",
+          "ttsLang": "sat-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "sd",
+          "name": "Sindhi",
+          "nativeName": "سنڌي",
+          "ttsLang": "sd-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "ta",
+          "name": "Tamil",
+          "nativeName": "தமிழ்",
+          "ttsLang": "ta-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "te",
+          "name": "Telugu",
+          "nativeName": "తెలుగు",
+          "ttsLang": "te-IN",
+          "tier": "experimental"
+        },
+        {
+          "code": "ur",
+          "name": "Urdu",
+          "nativeName": "اردو",
+          "ttsLang": "ur-IN",
+          "tier": "experimental"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/visits/<id-3>/quick-check",
+    "auth": "Bearer <token>",
+    "body": {
+      "transcript": "অ্যাসপিরিন রাতে খাব, কোলেস্টেরলের ট্যাবলেটও রাতে খাব, কাল পরীক্ষা আছে।"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "refId": "m1",
+          "status": "wrong",
+          "severity": "high",
+          "whatPatientSaid": "Aspirin at night",
+          "reExplanationPatientLang": "অ্যাসপিরিন রাতে নয় — দিনে ১ বার, দুপুরে খাওয়ার পরে খাবেন।"
+        },
+        {
+          "refId": "m2",
+          "status": "correct",
+          "severity": "low",
+          "whatPatientSaid": "Cholesterol tablet at night",
+          "reExplanationPatientLang": null
+        },
+        {
+          "refId": "t1",
+          "status": "correct",
+          "severity": "low",
+          "whatPatientSaid": "Test tomorrow",
+          "reExplanationPatientLang": null
+        },
+        {
+          "refId": "w1",
+          "status": "missing",
+          "severity": "high",
+          "whatPatientSaid": null,
+          "reExplanationPatientLang": "মনে রাখবেন: শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা ব্যথার সঙ্গে ঘাম হলে, সঙ্গে সঙ্গে ইমার্জেন্সিতে যাবেন।"
+        },
+        {
+          "refId": "followUp",
+          "status": "missing",
+          "severity": "low",
+          "whatPatientSaid": null,
+          "reExplanationPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।"
+        }
+      ],
+      "extras": [],
+      "at": "2026-11-30T13:35:49.699734+00:00",
+      "transcript": "অ্যাসপিরিন রাতে খাব, কোলেস্টেরলের ট্যাবলেটও রাতে খাব, কাল পরীক্ষা আছে।",
+      "allHighSeverityCorrect": false
+    }
+  }
+}

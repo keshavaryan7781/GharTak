@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/visits",
+    "auth": "Bearer <token>",
+    "body": {
+      "doctorCode": "DR-XXXX"
+    }
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "error": "DOCTOR_CODE_NOT_FOUND",
+      "detail": "No doctor has this code. Please check the code on the door."
+    }
+  }
+}

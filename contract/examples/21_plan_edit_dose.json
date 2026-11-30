@@ -1,0 +1,304 @@
+{
+  "request": {
+    "method": "PATCH",
+    "path": "/api/visits/<id-3>/plan",
+    "auth": "Bearer <token>",
+    "body": {
+      "doctorPlan": {
+        "medicines": [
+          {
+            "medicineId": "m1",
+            "name": "Aspirin",
+            "doseAmount": 150,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "afternoon"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet; after lunch"
+          },
+          {
+            "medicineId": "m2",
+            "name": "Atorvastatin",
+            "doseAmount": 20.0,
+            "doseUnit": "mg",
+            "timesPerDay": 1,
+            "timing": [
+              "night"
+            ],
+            "foodRelation": "after_food",
+            "durationDays": null,
+            "notes": "Tablet"
+          }
+        ],
+        "tests": [
+          {
+            "testId": "t1",
+            "name": "TMT (treadmill test)",
+            "when": "Tomorrow 9 am",
+            "where": "Cardiology OPD, Block B"
+          }
+        ],
+        "nextSteps": [
+          "Continue the current BP tablet as before; bring its strip tomorrow"
+        ],
+        "lifestyle": [
+          "Avoid heavy exertion"
+        ],
+        "warningSigns": [
+          {
+            "signId": "w1",
+            "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+            "action": "Go to emergency immediately"
+          }
+        ],
+        "followUp": {
+          "when": "In 2 weeks",
+          "where": null
+        },
+        "unclearItems": [
+          "Aspirin (m1): for how many days not stated",
+          "Atorvastatin (m2): for how many days not stated",
+          "BP tablet name and dose not stated (patient to bring the strip)"
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "createdAt": "2026-11-30T13:35:49.627000",
+      "patientId": "<id-2>",
+      "doctorId": "<id-1>",
+      "hospital": "Demo Medical College, Vellore",
+      "tokenNumber": 1,
+      "status": "plan_draft",
+      "patientLanguage": "bn",
+      "doctorLanguage": "en",
+      "intake": {
+        "transcripts": [
+          "পেটে ব্যথা",
+          "দুই মাস ধরে খুব গ্যাস হচ্ছে। জোরে হাঁটলে বা সিঁড়ি উঠলে বুকে চাপ লাগে, একটু ঘাম হয়। বসলে ঠিক হয়ে যায়। গ্রামের ডাক্তার গ্যাসের ওষুধ দিয়েছিল, কাজ হয়নি। প্রেসারের একটা ট্যাবলেট খাই, নামটা মনে নেই।"
+        ],
+        "summary": {
+          "status": "ok",
+          "insufficientMessage": null,
+          "chiefComplaint": "Chest pressure on walking fast or climbing stairs for 2 months, which the patient calls 'gas'",
+          "hpi": [
+            "Onset about 2 months ago",
+            "Describes 'gas' and 'pressure on the chest' (বুকে চাপ)",
+            "Comes on when walking fast or climbing stairs",
+            "Associated with mild sweating",
+            "Relieved by sitting down",
+            "'Gas' tablets from local doctor gave no relief"
+          ],
+          "currentMedicines": [
+            "A blood-pressure tablet (name not remembered)",
+            "'Gas' tablets from local doctor (name not given)"
+          ],
+          "allergies": "not_mentioned",
+          "originalPhrases": [
+            {
+              "original": "গ্যাস",
+              "literal": "gas",
+              "possibleMeanings": [
+                "may describe bloating or upper-abdominal discomfort",
+                "patients often use 'gas' for any chest or upper-abdominal discomfort"
+              ]
+            },
+            {
+              "original": "বুকে চাপ লাগে",
+              "literal": "feels pressure on the chest",
+              "possibleMeanings": [
+                "may describe chest pressure or tightness",
+                "may describe heaviness in the chest"
+              ]
+            },
+            {
+              "original": "একটু ঘাম হয়",
+              "literal": "a little sweating happens",
+              "possibleMeanings": [
+                "may describe sweating during the episodes"
+              ]
+            }
+          ],
+          "flags": [
+            {
+              "type": "ambiguity",
+              "text": "'গ্যাস' (gas) / 'বুকে চাপ' (pressure on the chest)",
+              "reason": "Patient attributes chest pressure on exertion to 'gas'; the phrase may describe upper-abdominal discomfort or chest pressure.",
+              "suggestedQuestionDoctorLang": "Does the pressure come when you walk fast or climb stairs, and go away when you rest?",
+              "suggestedQuestionPatientLang": "তাড়াতাড়ি হাঁটলে বা সিঁড়ি উঠলে কি বুকে চাপটা হয়, আর বসলে কি চলে যায়?"
+            },
+            {
+              "type": "red_flag_mentioned",
+              "text": "Patient mentioned chest pressure on exertion with sweating",
+              "reason": "Exertional chest pressure with sweating is a warning symptom the doctor should explore.",
+              "suggestedQuestionDoctorLang": "Does the pressure spread to your arm, jaw or back?",
+              "suggestedQuestionPatientLang": "চাপটা কি হাতে, চোয়ালে বা পিঠে ছড়িয়ে যায়?"
+            },
+            {
+              "type": "missing",
+              "text": "Allergies not mentioned",
+              "reason": "Allergy status is needed before prescribing.",
+              "suggestedQuestionDoctorLang": "Has any medicine ever given you a rash, swelling or made you unwell?",
+              "suggestedQuestionPatientLang": "কোনো ওষুধ খেয়ে কি কখনো গা চুলকেছে, ফুলে গেছে বা শরীর খারাপ লেগেছে?"
+            },
+            {
+              "type": "missing",
+              "text": "Name and dose of the blood-pressure tablet not known",
+              "reason": "Patient takes a BP tablet but does not remember its name.",
+              "suggestedQuestionDoctorLang": "Can you show the strip or box of your pressure tablet?",
+              "suggestedQuestionPatientLang": "প্রেসারের ট্যাবলেটের পাতা বা বাক্সটা কি দেখাতে পারবেন?"
+            }
+          ],
+          "detectedLanguage": "bn",
+          "languageConfidence": 0.97
+        },
+        "readback": "আপনি বলেছেন, দুই মাস ধরে গ্যাসের মতো লাগছে। জোরে হাঁটলে বা সিঁড়ি উঠলে বুকে চাপ লাগে আর একটু ঘাম হয়, বসলে ঠিক হয়ে যায়। গ্যাসের ওষুধে কাজ হয়নি। আর আপনি প্রেসারের একটা ট্যাবলেট খান, যার নাম মনে নেই। ঠিক বলেছি তো?",
+        "insufficientMessage": null,
+        "confirmed": true
+      },
+      "plan": {
+        "version": 2,
+        "source": "dictation",
+        "doctorPlan": {
+          "medicines": [
+            {
+              "medicineId": "m1",
+              "name": "Aspirin",
+              "doseAmount": 150.0,
+              "doseUnit": "mg",
+              "timesPerDay": 1,
+              "timing": [
+                "afternoon"
+              ],
+              "foodRelation": "after_food",
+              "durationDays": null,
+              "notes": "Tablet; after lunch"
+            },
+            {
+              "medicineId": "m2",
+              "name": "Atorvastatin",
+              "doseAmount": 20.0,
+              "doseUnit": "mg",
+              "timesPerDay": 1,
+              "timing": [
+                "night"
+              ],
+              "foodRelation": "after_food",
+              "durationDays": null,
+              "notes": "Tablet"
+            }
+          ],
+          "tests": [
+            {
+              "testId": "t1",
+              "name": "TMT (treadmill test)",
+              "when": "Tomorrow 9 am",
+              "where": "Cardiology OPD, Block B"
+            }
+          ],
+          "nextSteps": [
+            "Continue the current BP tablet as before; bring its strip tomorrow"
+          ],
+          "lifestyle": [
+            "Avoid heavy exertion"
+          ],
+          "warningSigns": [
+            {
+              "signId": "w1",
+              "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+              "action": "Go to emergency immediately"
+            }
+          ],
+          "followUp": {
+            "when": "In 2 weeks",
+            "where": null
+          },
+          "unclearItems": [
+            "Aspirin (m1): for how many days not stated",
+            "Atorvastatin (m2): for how many days not stated",
+            "BP tablet name and dose not stated (patient to bring the strip)"
+          ]
+        },
+        "patientPlan": {
+          "medicines": [
+            {
+              "medicineId": "m1",
+              "name": "Aspirin",
+              "doseAmount": 150.0,
+              "doseUnit": "mg",
+              "timesPerDay": 1,
+              "timing": [
+                "afternoon"
+              ],
+              "foodRelation": "after_food",
+              "durationDays": null,
+              "notes": "Tablet; after lunch",
+              "textPatientLang": "[mock] Aspirin 150.0 mg afternoon"
+            },
+            {
+              "medicineId": "m2",
+              "name": "Atorvastatin",
+              "doseAmount": 20.0,
+              "doseUnit": "mg",
+              "timesPerDay": 1,
+              "timing": [
+                "night"
+              ],
+              "foodRelation": "after_food",
+              "durationDays": null,
+              "notes": "Tablet",
+              "textPatientLang": "অ্যাটোরভাস্টাটিন (Atorvastatin) ২০ মিলিগ্রাম — দিনে ১ বার, রাতে খাওয়ার পরে।"
+            }
+          ],
+          "tests": [
+            {
+              "testId": "t1",
+              "name": "TMT (treadmill test)",
+              "when": "Tomorrow 9 am",
+              "where": "Cardiology OPD, Block B",
+              "textPatientLang": "কাল সকাল ৯টায় টিএমটি (TMT) পরীক্ষা — কার্ডিওলজি ওপিডি, ব্লক বি (Cardiology OPD, Block B)।"
+            }
+          ],
+          "warningSigns": [
+            {
+              "signId": "w1",
+              "text": "Chest pain at rest lasting more than 15 minutes, or chest pain with sweating",
+              "action": "Go to emergency immediately",
+              "textPatientLang": "শুয়ে-বসে থাকার সময়ও বুকে ব্যথা ১৫ মিনিটের বেশি থাকলে, বা বুকে ব্যথার সঙ্গে ঘাম হলে — সঙ্গে সঙ্গে ইমার্জেন্সিতে যান।"
+            }
+          ],
+          "nextStepsPatientLang": [
+            "প্রেসারের ট্যাবলেট আগের মতোই খেয়ে যান। কাল ট্যাবলেটের পাতাটা সঙ্গে আনুন।"
+          ],
+          "lifestylePatientLang": [
+            "ভারী কাজ বা বেশি পরিশ্রম করবেন না।"
+          ],
+          "followUp": {
+            "when": "In 2 weeks",
+            "where": null
+          },
+          "followUpPatientLang": "২ সপ্তাহ পরে আবার ডাক্তার দেখাতে আসবেন।",
+          "backTranslationDoctorLang": "Aspirin 75 mg — once a day, in the afternoon after eating. Atorvastatin 20 mg — once a day, at night after eating. TMT test tomorrow at 9 am — Cardiology OPD, Block B. Keep taking your pressure tablet as before; bring the tablet strip tomorrow. Do not do heavy work or too much exertion. If chest pain lasts more than 15 minutes even while resting, or there is sweating with chest pain — go to emergency immediately. Come back to see the doctor after 2 weeks."
+        },
+        "consistencyOk": true,
+        "approved": false,
+        "approvedAt": null
+      },
+      "quickChecks": [],
+      "acceptance": {
+        "accepted": false,
+        "planVersion": null,
+        "timesPlayed": 0
+      },
+      "documents": null,
+      "updatedAt": "2026-11-30T13:35:49.676000",
+      "id": "<id-3>",
+      "patientLanguageTier": "verified"
+    }
+  }
+}

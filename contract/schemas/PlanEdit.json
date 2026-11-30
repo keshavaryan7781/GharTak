@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "DoctorPlan": {
+      "properties": {
+        "medicines": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Medicine"
+          },
+          "title": "Medicines",
+          "type": "array"
+        },
+        "tests": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Test"
+          },
+          "title": "Tests",
+          "type": "array"
+        },
+        "nextSteps": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Nextsteps",
+          "type": "array"
+        },
+        "lifestyle": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Lifestyle",
+          "type": "array"
+        },
+        "warningSigns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WarningSign"
+          },
+          "title": "Warningsigns",
+          "type": "array"
+        },
+        "followUp": {
+          "$ref": "#/$defs/FollowUp"
+        },
+        "unclearItems": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Unclearitems",
+          "type": "array"
+        }
+      },
+      "required": [
+        "followUp"
+      ],
+      "title": "DoctorPlan",
+      "type": "object"
+    },
+    "FollowUp": {
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Where"
+        }
+      },
+      "required": [
+        "when"
+      ],
+      "title": "FollowUp",
+      "type": "object"
+    },
+    "Medicine": {
+      "properties": {
+        "medicineId": {
+          "title": "Medicineid",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "doseAmount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Doseamount"
+        },
+        "doseUnit": {
+          "title": "Doseunit",
+          "type": "string"
+        },
+        "timesPerDay": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timesperday"
+        },
+        "timing": {
+          "items": {
+            "enum": [
+              "morning",
+              "afternoon",
+              "evening",
+              "night"
+            ],
+            "type": "string"
+          },
+          "title": "Timing",
+          "type": "array"
+        },
+        "foodRelation": {
+          "enum": [
+            "before_food",
+            "after_food",
+            "with_food",
+            "not_specified"
+          ],
+          "title": "Foodrelation",
+          "type": "string"
+        },
+        "durationDays": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Durationdays"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "medicineId",
+        "name",
+        "doseAmount",
+        "doseUnit",
+        "timesPerDay",
+        "timing",
+        "foodRelation",
+        "durationDays"
+      ],
+      "title": "Medicine",
+      "type": "object"
+    },
+    "Test": {
+      "properties": {
+        "testId": {
+          "title": "Testid",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Where"
+        }
+      },
+      "required": [
+        "testId",
+        "name"
+      ],
+      "title": "Test",
+      "type": "object"
+    },
+    "WarningSign": {
+      "properties": {
+        "signId": {
+          "title": "Signid",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signId",
+        "text",
+        "action"
+      ],
+      "title": "WarningSign",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "doctorPlan": {
+      "$ref": "#/$defs/DoctorPlan"
+    }
+  },
+  "required": [
+    "doctorPlan"
+  ],
+  "title": "PlanEdit",
+  "type": "object"
+}

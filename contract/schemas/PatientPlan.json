@@ -1,0 +1,272 @@
+{
+  "$defs": {
+    "FollowUp": {
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Where"
+        }
+      },
+      "required": [
+        "when"
+      ],
+      "title": "FollowUp",
+      "type": "object"
+    },
+    "PatientMedicine": {
+      "properties": {
+        "medicineId": {
+          "title": "Medicineid",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "doseAmount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Doseamount"
+        },
+        "doseUnit": {
+          "title": "Doseunit",
+          "type": "string"
+        },
+        "timesPerDay": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timesperday"
+        },
+        "timing": {
+          "items": {
+            "enum": [
+              "morning",
+              "afternoon",
+              "evening",
+              "night"
+            ],
+            "type": "string"
+          },
+          "title": "Timing",
+          "type": "array"
+        },
+        "foodRelation": {
+          "enum": [
+            "before_food",
+            "after_food",
+            "with_food",
+            "not_specified"
+          ],
+          "title": "Foodrelation",
+          "type": "string"
+        },
+        "durationDays": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Durationdays"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "textPatientLang": {
+          "title": "Textpatientlang",
+          "type": "string"
+        }
+      },
+      "required": [
+        "medicineId",
+        "name",
+        "doseAmount",
+        "doseUnit",
+        "timesPerDay",
+        "timing",
+        "foodRelation",
+        "durationDays",
+        "textPatientLang"
+      ],
+      "title": "PatientMedicine",
+      "type": "object"
+    },
+    "PatientTest": {
+      "properties": {
+        "testId": {
+          "title": "Testid",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Where"
+        },
+        "textPatientLang": {
+          "title": "Textpatientlang",
+          "type": "string"
+        }
+      },
+      "required": [
+        "testId",
+        "name",
+        "textPatientLang"
+      ],
+      "title": "PatientTest",
+      "type": "object"
+    },
+    "PatientWarningSign": {
+      "properties": {
+        "signId": {
+          "title": "Signid",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "textPatientLang": {
+          "title": "Textpatientlang",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signId",
+        "text",
+        "action",
+        "textPatientLang"
+      ],
+      "title": "PatientWarningSign",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "medicines": {
+      "items": {
+        "$ref": "#/$defs/PatientMedicine"
+      },
+      "title": "Medicines",
+      "type": "array"
+    },
+    "tests": {
+      "items": {
+        "$ref": "#/$defs/PatientTest"
+      },
+      "title": "Tests",
+      "type": "array"
+    },
+    "warningSigns": {
+      "items": {
+        "$ref": "#/$defs/PatientWarningSign"
+      },
+      "title": "Warningsigns",
+      "type": "array"
+    },
+    "nextStepsPatientLang": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Nextstepspatientlang",
+      "type": "array"
+    },
+    "lifestylePatientLang": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Lifestylepatientlang",
+      "type": "array"
+    },
+    "followUp": {
+      "$ref": "#/$defs/FollowUp"
+    },
+    "followUpPatientLang": {
+      "title": "Followuppatientlang",
+      "type": "string"
+    },
+    "backTranslationDoctorLang": {
+      "title": "Backtranslationdoctorlang",
+      "type": "string"
+    }
+  },
+  "required": [
+    "medicines",
+    "tests",
+    "warningSigns",
+    "nextStepsPatientLang",
+    "lifestylePatientLang",
+    "followUp",
+    "followUpPatientLang",
+    "backTranslationDoctorLang"
+  ],
+  "title": "PatientPlan",
+  "type": "object"
+}

@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "role": {
+      "enum": [
+        "doctor",
+        "patient"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "login": {
+      "minLength": 1,
+      "title": "Login",
+      "type": "string"
+    },
+    "secret": {
+      "maxLength": 72,
+      "minLength": 1,
+      "title": "Secret",
+      "type": "string"
+    }
+  },
+  "required": [
+    "role",
+    "login",
+    "secret"
+  ],
+  "title": "Login",
+  "type": "object"
+}

@@ -1,0 +1,14 @@
+{
+  "properties": {
+    "doctorCode": {
+      "minLength": 1,
+      "title": "Doctorcode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "doctorCode"
+  ],
+  "title": "JoinVisit",
+  "type": "object"
+}

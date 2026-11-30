@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/me",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": "UNAUTHORIZED",
+      "detail": "Please log in."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "dictation": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Dictation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dictation"
+  ],
+  "title": "DictationIn",
+  "type": "object"
+}

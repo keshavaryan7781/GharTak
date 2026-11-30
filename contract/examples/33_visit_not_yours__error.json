@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/visits/<id-3>",
+    "auth": "Bearer <token>",
+    "body": null
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "error": "FORBIDDEN",
+      "detail": "This is not your visit."
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/auth/register/patient",
+    "auth": null,
+    "body": {
+      "name": "Ratan M. (synthetic)",
+      "phone": "9000000001",
+      "pin": "1234",
+      "language": "bn",
+      "age": 52,
+      "sex": "M",
+      "homeDistrict": "Murshidabad",
+      "homeState": "West Bengal",
+      "localDoctor": {
+        "name": "Dr. Local (synthetic)"
+      },
+      "asha": {
+        "name": "Rina (synthetic)"
+      },
+      "caregiverName": "Sujoy (synthetic)",
+      "consent": true
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "token": "<token>",
+      "user": {
+        "createdAt": "2026-11-30T13:35:48.943585Z",
+        "name": "Ratan M. (synthetic)",
+        "phone": "9000000001",
+        "age": 52,
+        "sex": "M",
+        "homeDistrict": "Murshidabad",
+        "homeState": "West Bengal",
+        "language": "bn",
+        "localDoctor": {
+          "name": "Dr. Local (synthetic)",
+          "clinic": null,
+          "phone": null
+        },
+        "asha": {
+          "name": "Rina (synthetic)",
+          "phone": null
+        },
+        "caregiverName": "Sujoy (synthetic)",
+        "consentAt": "2026-11-30T13:35:48.943558Z",
+        "id": "<id-2>",
+        "role": "patient"
+      }
+    }
+  }
+}

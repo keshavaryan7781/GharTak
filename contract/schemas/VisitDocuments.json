@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "localDoctorLetterDoctorLang": {
+      "title": "Localdoctorletterdoctorlang",
+      "type": "string"
+    },
+    "ashaReportPatientLang": {
+      "title": "Ashareportpatientlang",
+      "type": "string"
+    },
+    "patientSchedulePatientLang": {
+      "title": "Patientschedulepatientlang",
+      "type": "string"
+    }
+  },
+  "required": [
+    "localDoctorLetterDoctorLang",
+    "ashaReportPatientLang",
+    "patientSchedulePatientLang"
+  ],
+  "title": "VisitDocuments",
+  "type": "object"
+}

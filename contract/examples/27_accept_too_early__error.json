@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/visits/<id-3>/accept",
+    "auth": "Bearer <token>",
+    "body": null
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": "QUICK_CHECK_NEEDED",
+      "detail": "Please say the plan back first, so we know it is clear."
+    }
+  }
+}
