@@ -3,6 +3,7 @@ import os
 # Must run before the app is imported: tests use their own database and a throwaway secret.
 os.environ["DB_NAME"] = "ghartak_test"
 os.environ["JWT_SECRET"] = "test-only-secret-" + "x" * 32
+os.environ["LLM_MODE"] = "mock"  # tests never call a real AI
 
 import pytest
 from fastapi.testclient import TestClient

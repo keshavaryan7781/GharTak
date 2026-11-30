@@ -1,23 +1,7 @@
 from app.models import Visit
 from app.schemas import DoctorPlan, FollowUp
 from app.visits import ensure_status, visit_view
-
-
-def register_doctor(client, email):
-    r = client.post("/api/auth/register/doctor", json={
-        "name": "Dr. Test (synthetic)", "email": email, "password": "password123",
-        "hospital": "Demo Medical College", "department": "Cardiology"})
-    return r.json()["token"], r.json()["user"]["doctorCode"]
-
-
-def register_patient(client, phone):
-    r = client.post("/api/auth/register/patient", json={
-        "name": "Test Patient (synthetic)", "phone": phone, "pin": "1234", "language": "bn", "consent": True})
-    return r.json()["token"]
-
-
-def auth(token):
-    return {"Authorization": f"Bearer {token}"}
+from tests.helpers import auth, register_doctor, register_patient
 
 
 def test_join_queue_and_access(client):

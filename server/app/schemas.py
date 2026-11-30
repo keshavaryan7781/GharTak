@@ -14,7 +14,7 @@ Food = Literal["before_food", "after_food", "with_food", "not_specified"]
 Sex = Literal["M", "F", "O"]
 
 
-# ---------- F1: intake + read-back
+# ---------- P1/P2: the patient's story -> doctor summary + read-back
 class OriginalPhrase(Camel):
     original: str = Field(description="Exactly as the patient said it, in their script")
     literal: str
@@ -42,25 +42,11 @@ class IntakeResult(Camel):
     language_confidence: float = Field(0.0, ge=0, le=1)
 
 
-class IntakeRequest(Camel):
-    transcripts: list[str] = Field(min_length=1)
-    patient_language: str | None = None  # None = auto-detect
-    doctor_language: str = "en"
-    age: int | None = None
-    sex: Sex | None = None
-    home_district: str | None = None
-
-
-class ReadbackRequest(Camel):
-    intake: IntakeResult
-    patient_language: str
-
-
 class ReadbackResult(Camel):
     summary_patient_lang: str
 
 
-# ---------- F2: doctor plan
+# ---------- P4: the doctor's plan
 class Medicine(Camel):
     medicine_id: str
     name: str
@@ -95,18 +81,13 @@ class DoctorPlan(Camel):
     medicines: list[Medicine] = []
     tests: list[Test] = []
     next_steps: list[str] = []
-    lifestyle: list[str] = []
+    lifestyle: list[str] = []  # the doctor's own advice; the only "tips" the patient ever gets
     warning_signs: list[WarningSign] = []
     follow_up: FollowUp
     unclear_items: list[str] = []
 
 
-class PlanRequest(Camel):
-    dictation: str = Field(min_length=1)
-    doctor_language: str = "en"
-
-
-# ---------- F2: patient plan
+# ---------- P6: the patient's plan
 class IdText(Camel):
     id: str
     text_patient_lang: str
@@ -147,13 +128,7 @@ class PatientPlan(Camel):
     back_translation_doctor_lang: str
 
 
-class PatientPlanRequest(Camel):
-    doctor_plan: DoctorPlan
-    patient_language: str
-    doctor_language: str = "en"
-
-
-# ---------- F3: teach-back
+# ---------- P7: quick check (teach-back)
 class TeachbackItem(Camel):
     ref_id: str  # medicineId | testId | signId | "followUp"
     status: Literal["correct", "wrong", "missing", "unclear"]
@@ -173,35 +148,14 @@ class TeachbackResult(TeachbackDraft):
     all_high_severity_correct: bool  # computed by server, not the model
 
 
-class TeachbackRequest(Camel):
-    doctor_plan: DoctorPlan
-    transcript: str = Field(min_length=1)
-    patient_language: str
-
-
-# ---------- F5: home summary
-class Patient(Camel):
-    display_name: str
-    age: int | None = None
-    sex: Sex | None = None
-    home_district: str | None = None
-    language: str
-
-
-# ---------- F5: end-of-visit documents
-class Patient(Camel):
-    display_name: str
-    age: int | None = None
-    sex: Sex | None = None
-    home_district: str | None = None
-    language: str
-
-
+# ---------- P12: end-of-visit documents
 class VisitDocuments(Camel):
     local_doctor_letter_doctor_lang: str
     asha_report_patient_lang: str
     patient_schedule_patient_lang: str
-    # ---------- accounts
+
+
+# ---------- accounts
 class LocalDoctor(Camel):
     name: str
     clinic: str | None = None
@@ -244,6 +198,23 @@ class Login(Camel):
     login: str = Field(min_length=1)  # email for doctors, phone for patients
     secret: str = Field(min_length=1, max_length=72)  # password for doctors, PIN for patients
 
-    # ---------- visits
+
+# ---------- visit steps (request bodies)
 class JoinVisit(Camel):
     doctor_code: str = Field(min_length=1)  # the code on the OPD door, e.g. DR-DEMO1
+
+
+class StoryIn(Camel):
+    transcript: str = Field(min_length=1, max_length=20_000)  # what Wispr Flow typed; corrections are sent the same way
+
+
+class DictationIn(Camel):
+    dictation: str = Field(min_length=1, max_length=20_000)
+
+
+class PlanEdit(Camel):
+    doctor_plan: DoctorPlan  # the whole edited table
+
+
+class QuickCheckIn(Camel):
+    transcript: str = Field(min_length=1, max_length=20_000)

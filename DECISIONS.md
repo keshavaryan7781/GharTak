@@ -26,3 +26,12 @@
 - Patient view hides the English doctor card and any unapproved plan (fields set to null, same JSON shape for both roles).
 - Default rate limit raised to 120/min (3 s polling from two screens); login stays 5/min, AI routes get their own limit.
 - Joining by OPD token number (instead of doctor code) is skipped for now.
+- Stage 7 routes live under /api/visits/{id}/...: intake, confirm-story, plan/dictation, PATCH plan, plan/approve, played, quick-check, accept, documents, complete.
+- Each story or correction is one POST /intake {transcript}; the server appends it to intake.transcripts.
+- The patient version (P6) is generated automatically on every dictation and plan edit; one retry with the problems listed, then 422 PLAN_MISMATCH. The doctor's plan is saved either way.
+- Draft checks also compare the count of next steps and advice lines, so the AI cannot add tips the doctor never gave.
+- Quick check: missing items are added as "missing"; wrong/missing medicines and danger signs are always high severity; "done" (allHighSeverityCorrect) is computed by code.
+- Accept requires the latest quick check to have every high-severity item correct (409 QUICK_CHECK_NEEDED).
+- Any new plan version resets approval and acceptance (patient's earlier "yes" no longer counts).
+- Mock answers come from server/data/demo_case.json and are always the Bengali demo case, whatever the language.
+- Not built yet: prescription photo (P5), in_consultation status, language auto-switch on detection, photos with the story.

@@ -63,8 +63,9 @@ VisitStatus = Literal[
 
 class Intake(Camel):
     transcripts: list[str] = []
-    summary: IntakeResult | None = None
+    summary: IntakeResult | None = None  # the doctor's English card (hidden from the patient)
     readback: str | None = None
+    insufficient_message: str | None = None  # "please tell us more", in the patient's language
     confirmed: bool = False
 
 
