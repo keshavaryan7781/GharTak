@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useVisitUIStore } from '../store/useVisitUIStore.js';
-import { resolveSpeechLocale } from '../utils/clinicalLogic.js';
+import { getPatientStrings, resolveSpeechLocale } from '../utils/clinicalLogic.js';
+
+// Browsers fill the voice list late (Chrome: empty on the first call). Wait for it, at most 1.5 s.
+function loadVoices() {
+  const synth = window.speechSynthesis;
+  const now = synth.getVoices();
+  if (now.length) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const done = () => resolve(synth.getVoices());
+    synth.addEventListener('voiceschanged', done, { once: true });
+    setTimeout(done, 1500);
+  });
+}
 
 /**
  * Browser speech synthesis wrapper supporting bn-IN, hi-IN, en-IN
@@ -62,52 +74,40 @@ export function useSpeechOut() {
         return;
       }
 
-      try {
-        const utterance = new window.SpeechSynthesisUtterance(content);
-        utterance.lang = locale;
-        utterance.rate = 0.92;
-        utterance.pitch = 1.0;
+      setSpeaking(true, id, '');
+      loadVoices()
+        .then((voices) => {
+          if (useVisitUIStore.getState().speakingId !== id) return; // stopped while voices were loading
+          const langPrefix = locale.split('-')[0].toLowerCase();
+          const voice =
+            voices.find((v) => v.lang?.toLowerCase().replace('_', '-') === locale.toLowerCase()) ||
+            voices.find((v) => v.lang?.toLowerCase().startsWith(langPrefix));
 
-        const voices = window.speechSynthesis.getVoices() || [];
-        const langPrefix = locale.split('-')[0].toLowerCase();
-        const matchingVoice =
-          voices.find((v) => v.lang?.toLowerCase() === locale.toLowerCase()) ||
-          voices.find((v) => v.lang?.toLowerCase().startsWith(langPrefix));
-
-        if (matchingVoice) {
-          utterance.voice = matchingVoice;
-        }
-
-        // Always show large-text caption if no native voice is installed so patient can read along
-        const caption = matchingVoice ? '' : content;
-
-        utterance.onstart = () => {
-          setSpeaking(true, id, caption);
-        };
-        utterance.onend = () => {
-          clearFallbackTimer();
-          setSpeaking(false, null, '');
-        };
-        utterance.onerror = () => {
-          clearFallbackTimer();
-          setSpeaking(false, null, '');
-        };
-
-        setSpeaking(true, id, caption);
-        window.speechSynthesis.speak(utterance);
-
-        // Safety timer in case headless/mobile browsers don't fire onend
-        fallbackTimerRef.current = setTimeout(() => {
-          if (useVisitUIStore.getState().speakingId === id) {
-            setSpeaking(false, null, '');
+          if (!voice) {
+            // No voice for this language: never let a wrong-language voice read it. Show a notice instead.
+            setSpeaking(true, id, getPatientStrings(langPrefix).noVoice);
+            fallbackTimerRef.current = setTimeout(() => setSpeaking(false, null, ''), 7000);
+            return;
           }
-        }, Math.min(16000, Math.max(4500, content.length * 80)));
-      } catch {
-        setSpeaking(true, id, content);
-        fallbackTimerRef.current = setTimeout(() => {
-          setSpeaking(false, null, '');
-        }, 5000);
-      }
+
+          const utterance = new window.SpeechSynthesisUtterance(content);
+          utterance.lang = voice.lang;
+          utterance.voice = voice;
+          utterance.rate = 0.92;
+          utterance.pitch = 1.0;
+          utterance.onend = () => {
+            clearFallbackTimer();
+            setSpeaking(false, null, '');
+          };
+          utterance.onerror = utterance.onend;
+          window.speechSynthesis.speak(utterance);
+
+          // Safety timer in case headless/mobile browsers don't fire onend
+          fallbackTimerRef.current = setTimeout(() => {
+            if (useVisitUIStore.getState().speakingId === id) setSpeaking(false, null, '');
+          }, Math.min(60000, Math.max(4500, content.length * 90)));
+        })
+        .catch(() => setSpeaking(false, null, ''));
     },
     [clearFallbackTimer, isSpeaking, setSpeaking, speakingId, stop]
   );
