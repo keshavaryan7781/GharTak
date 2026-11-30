@@ -21,3 +21,8 @@
 - Login rate limit 5/minute per IP (PIN brute force); everything else 30/minute.
 - Duplicate email/phone → 409 ALREADY_REGISTERED; wrong login → 401 WRONG_LOGIN (same message for unknown user and wrong secret).
 - Doctor codes: DR- + 4 characters without 0/O/1/I; demo doctor fixed at DR-DEMO1.
+- Visits: patient joins with the doctor code (case/space-insensitive); re-joining returns the same open visit. Token numbers come from an atomic per-doctor, per-day counter (India time).
+- Every visit route uses one access check (visit_for): only that visit's patient or doctor; others get 403.
+- Patient view hides the English doctor card and any unapproved plan (fields set to null, same JSON shape for both roles).
+- Default rate limit raised to 120/min (3 s polling from two screens); login stays 5/min, AI routes get their own limit.
+- Joining by OPD token number (instead of doctor code) is skipped for now.

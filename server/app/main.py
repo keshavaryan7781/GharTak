@@ -13,7 +13,7 @@ from app.db import connect_db
 from app.errors import ApiError
 from app.lang import LANGUAGES
 from app.limiter import limiter
-from app.routers import auth
+from app.routers import auth, visits
 
 MAX_BODY_BYTES = 200_000
 
@@ -90,3 +90,4 @@ async def languages():
 
 
 app.include_router(auth.router)
+app.include_router(visits.router)

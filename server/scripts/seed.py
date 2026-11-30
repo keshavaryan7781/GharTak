@@ -3,7 +3,7 @@ import asyncio
 
 from app.auth import hash_secret
 from app.db import connect_db
-from app.models import Doctor, Patient, now
+from app.models import Doctor, Patient, Visit, now
 from app.schemas import Asha, LocalDoctor
 
 DOCTOR_EMAIL, DOCTOR_PASSWORD = "doctor@demo.test", "demo-doctor-1"
@@ -12,8 +12,12 @@ PATIENT_PHONE, PATIENT_PIN = "9000000001", "1234"
 
 async def main():
     client = await connect_db()
-    await Doctor.find(Doctor.email == DOCTOR_EMAIL).delete()
-    await Patient.find(Patient.phone == PATIENT_PHONE).delete()
+    for old in await Doctor.find(Doctor.email == DOCTOR_EMAIL).to_list():
+        await Visit.find(Visit.doctor_id == old.id).delete()
+        await old.delete()
+    for old in await Patient.find(Patient.phone == PATIENT_PHONE).to_list():
+        await Visit.find(Visit.patient_id == old.id).delete()
+        await old.delete()
 
     await Doctor(
         name="Dr. Priya (synthetic)", email=DOCTOR_EMAIL, password_hash=hash_secret(DOCTOR_PASSWORD),

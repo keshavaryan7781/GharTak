@@ -243,3 +243,7 @@ class Login(Camel):
     role: Literal["doctor", "patient"]
     login: str = Field(min_length=1)  # email for doctors, phone for patients
     secret: str = Field(min_length=1, max_length=72)  # password for doctors, PIN for patients
+
+    # ---------- visits
+class JoinVisit(Camel):
+    doctor_code: str = Field(min_length=1)  # the code on the OPD door, e.g. DR-DEMO1
