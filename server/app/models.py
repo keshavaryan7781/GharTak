@@ -72,6 +72,7 @@ class Intake(Camel):
 class PlanState(Camel):
     version: int = 0
     source: Literal["dictation", "photo"] | None = None
+    dictation: str | None = None  # what the doctor said, kept so the plan screen can show it again
     doctor_plan: DoctorPlan | None = None
     patient_plan: PatientPlan | None = None
     consistency_ok: bool = False

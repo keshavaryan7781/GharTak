@@ -1,41 +1,11 @@
 import { useAuthStore } from '../store/useAuthStore.js';
 import { mapApiError } from '../utils/clinicalLogic.js';
-import { handleLocalApiRequest } from './localEngine.js';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
-const FALLBACK_KEY = 'ghartak-api-local-fallback';
-
-function isLocalFallbackInitial() {
-  if (!API_BASE_URL) return true;
-  if (typeof window !== 'undefined') {
-    const isRemoteOrigin =
-      window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
-    if (isRemoteOrigin && API_BASE_URL.includes('localhost')) {
-      return true;
-    }
-    try {
-      if (window.sessionStorage.getItem(FALLBACK_KEY) === '1') {
-        return true;
-      }
-    } catch {
-      // Ignore storage access restrictions
-    }
-  }
-  return false;
-}
-
-let networkFallbackActive = isLocalFallbackInitial();
-
-function enableLocalFallback() {
-  networkFallbackActive = true;
-  if (typeof window !== 'undefined') {
-    try {
-      window.sessionStorage.setItem(FALLBACK_KEY, '1');
-    } catch {
-      // Ignore storage access restrictions
-    }
-  }
-}
+// The in-browser fake backend (localEngine.js) invents clinical content and skips every server safety check.
+// It runs ONLY when explicitly switched on for offline UI work, never as a silent fallback.
+const USE_LOCAL_ENGINE = import.meta.env.VITE_USE_LOCAL_ENGINE === 'true';
+const TIMEOUT_MS = 30000; // AI steps can take several seconds; give up after 30 s
 
 export class ApiClientError extends Error {
   constructor({ status, code, message, detail }) {
@@ -48,56 +18,56 @@ export class ApiClientError extends Error {
   }
 }
 
+// Server errors are {"error": "CODE", "detail": string | list of problems | list of {loc, msg}}.
+function detailText(detail) {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) return detail.map((d) => (typeof d === 'string' ? d : d?.msg || JSON.stringify(d))).join(' · ');
+  return '';
+}
+
 export async function apiRequest(path, { method = 'GET', body, headers = {} } = {}) {
   const token = useAuthStore.getState().token;
 
-  if (!networkFallbackActive && API_BASE_URL) {
-    try {
-      const response = await fetch(`${API_BASE_URL}${path}`, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...headers,
-        },
-        body: body !== undefined ? JSON.stringify(body) : undefined,
-      });
-
-      const contentType = response.headers.get('content-type') || '';
-      const data = contentType.includes('application/json') ? await response.json() : null;
-
-      if (!response.ok) {
-        const code = data?.code || data?.detail?.code || '';
-        const message =
-          data?.message ||
-          (typeof data?.detail === 'string' ? data.detail : data?.detail?.message) ||
-          response.statusText;
-        throw new ApiClientError({
-          status: response.status,
-          code,
-          message,
-          detail: data?.detail,
-        });
-      }
-
-      return data;
-    } catch (err) {
-      if (err instanceof ApiClientError) {
-        throw err;
-      }
-      // Network unreachable — fall back cleanly to local engine
-      enableLocalFallback();
-    }
+  if (USE_LOCAL_ENGINE) {
+    const { handleLocalApiRequest } = await import('./localEngine.js');
+    return handleLocalApiRequest(method, path, body, token);
+  }
+  if (!API_BASE_URL) {
+    throw new ApiClientError({ status: 0, code: 'NO_SERVER_URL', message: 'VITE_API_URL is not set. Add it to frontend/.env.local.' });
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let response;
   try {
-    return await handleLocalApiRequest(method, path, body, token);
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
   } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new ApiClientError({ status: 504, code: 'AI_TIMEOUT', message: 'The server took too long. Please try again.' });
+    }
+    throw new ApiClientError({ status: 0, code: 'NETWORK_ERROR', message: 'Could not reach the GharTak server. Please check your connection and try again.' });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json') ? await response.json() : null;
+  if (!response.ok) {
     throw new ApiClientError({
-      status: err.status || 500,
-      code: err.code || 'REQUEST_FAILED',
-      message: err.message,
-      detail: err.detail,
+      status: response.status,
+      code: data?.error || '',
+      message: detailText(data?.detail) || response.statusText,
+      detail: data?.detail,
     });
   }
+  return data;
 }

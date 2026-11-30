@@ -101,11 +101,11 @@ export default function LoginPage() {
     setFieldError('');
     loginMutation.reset();
     if (role === 'patient') {
-      setPhone('9830011223');
+      setPhone('9000000001');
       setPin('1234');
     } else {
-      setEmail('ananya.sen@ghartak.org');
-      setPassword('doctor123');
+      setEmail('doctor@demo.test');
+      setPassword('demo-doctor-1');
     }
   };
 

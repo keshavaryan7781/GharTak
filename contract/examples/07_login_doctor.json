@@ -14,7 +14,7 @@
     "body": {
       "token": "<token>",
       "user": {
-        "createdAt": "2026-11-30T13:40:02.380000Z",
+        "createdAt": "2026-11-30T14:10:02.309000Z",
         "name": "Dr. Priya (synthetic)",
         "email": "doctor@demo.test",
         "hospital": "Demo Medical College, Vellore",
@@ -24,7 +24,7 @@
           "ta"
         ],
         "preferredLanguage": "en",
-        "doctorCode": "DR-RFCW",
+        "doctorCode": "DR-YBLG",
         "registrationNumber": null,
         "id": "<id-1>",
         "role": "doctor"

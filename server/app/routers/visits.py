@@ -11,6 +11,15 @@ from app.visits import (OPEN_STATUSES, doctor_card, next_token, patient_card, re
 router = APIRouter(prefix="/api", tags=["visits"])
 
 
+def quick_check_brief(v: Visit) -> dict | None:
+    """For the queue row: how the patient's latest say-it-back went."""
+    if not v.quick_checks:
+        return None
+    last = v.quick_checks[-1]
+    return {"allHighSeverityCorrect": last.all_high_severity_correct,
+            "correct": sum(i.status == "correct" for i in last.items), "total": len(last.items)}
+
+
 @router.post("/visits", status_code=201)
 async def join_visit(body: JoinVisit, response: Response, patient: Patient = Depends(require_patient)):
     doctor = await Doctor.find_one(Doctor.doctor_code == body.doctor_code.strip().upper())
@@ -46,7 +55,10 @@ async def doctor_queue(doctor: Doctor = Depends(require_doctor)):
     patients = {p.id: p for p in await Patient.find(In(Patient.id, [v.patient_id for v in visits])).to_list()}
     return {"queue": [
         {"id": str(v.id), "tokenNumber": v.token_number, "status": v.status, "summaryReady": v.intake.confirmed,
-         "patientLanguage": v.patient_language, "patient": patient_card(patients[v.patient_id])}
+         "patientLanguage": v.patient_language, "patient": patient_card(patients[v.patient_id]),
+         "chiefComplaint": v.intake.summary.chief_complaint if v.intake.confirmed and v.intake.summary else None,
+         "flagCount": len(v.intake.summary.flags) if v.intake.confirmed and v.intake.summary else 0,
+         "lastQuickCheck": quick_check_brief(v)}
         for v in visits
     ]}
 

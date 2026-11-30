@@ -1,80 +1,124 @@
-import { apiRequest } from './client.js';
+import { ApiClientError, apiRequest } from './client.js';
+import {
+  toApiDoctorRegistration,
+  toApiLogin,
+  toApiPatientRegistration,
+  toApiPlan,
+  toUiLanguage,
+  toUiPatientVisitRow,
+  toUiQueueItem,
+  toUiQuickCheck,
+  toUiSession,
+  toUiUser,
+  toUiVisit,
+} from './adapter.js';
+import { useAuthStore } from '../store/useAuthStore.js';
 
-// Auth & Reference
-export function getLanguages() {
-  return apiRequest('/api/languages');
+// Every function here speaks the backend contract (contract/README.md) on the wire
+// and returns the shapes the screens use. All translation lives in adapter.js.
+
+const me = () => {
+  const { user, role } = useAuthStore.getState();
+  return user ? { ...user, role } : null;
+};
+const visitResult = (v) => ({ visit: toUiVisit(v, me()) });
+const rawVisit = (visitId) => apiRequest(`/api/visits/${visitId}`);
+// Step endpoints return the visit without the name cards (doctor/patient); re-read it so screens get everything.
+async function step(visitId, path, options) {
+  await apiRequest(`/api/visits/${visitId}/${path}`, options);
+  return visitResult(await rawVisit(visitId));
 }
 
-export function login(payload) {
-  return apiRequest('/api/auth/login', { method: 'POST', body: payload });
+// ---------- Auth & reference
+export async function getLanguages() {
+  const data = await apiRequest('/api/languages');
+  return { languages: data.languages.map(toUiLanguage) };
 }
 
-export function getMe() {
-  return apiRequest('/api/me');
+export async function login(payload) {
+  return toUiSession(await apiRequest('/api/auth/login', { method: 'POST', body: toApiLogin(payload) }));
 }
 
-export function registerPatient(payload) {
-  return apiRequest('/api/auth/register/patient', { method: 'POST', body: payload });
+export async function getMe() {
+  const u = await apiRequest('/api/me');
+  return { user: toUiUser(u), role: u.role };
 }
 
-export function registerDoctor(payload) {
-  return apiRequest('/api/auth/register/doctor', { method: 'POST', body: payload });
+export async function registerPatient(payload) {
+  return toUiSession(await apiRequest('/api/auth/register/patient', { method: 'POST', body: toApiPatientRegistration(payload) }));
 }
 
-// Patient Visit Flow
-export function createVisit(payload) {
-  return apiRequest('/api/visits', { method: 'POST', body: payload });
+export async function registerDoctor(payload) {
+  return toUiSession(await apiRequest('/api/auth/register/doctor', { method: 'POST', body: toApiDoctorRegistration(payload) }));
 }
 
-export function getPatientVisits() {
-  return apiRequest('/api/patient/visits');
+// ---------- Patient visit flow
+export async function createVisit(payload) {
+  return visitResult(await apiRequest('/api/visits', { method: 'POST', body: { doctorCode: payload.doctor_code } }));
 }
 
-export function getVisit(visitId) {
-  return apiRequest(`/api/visits/${visitId}`);
+export async function getPatientVisits() {
+  const data = await apiRequest('/api/patient/visits');
+  return { visits: data.visits.map(toUiPatientVisitRow) };
 }
 
-export function submitIntake(visitId, payload) {
-  return apiRequest(`/api/visits/${visitId}/intake`, { method: 'POST', body: payload });
+export async function getVisit(visitId) {
+  return visitResult(await rawVisit(visitId));
 }
 
-export function confirmStory(visitId, payload = { confirmed: true }) {
-  return apiRequest(`/api/visits/${visitId}/confirm-story`, { method: 'POST', body: payload });
+export async function submitIntake(visitId, payload) {
+  const result = await step(visitId, 'intake', { method: 'POST', body: { transcript: payload.raw_text } });
+  if (result.visit.intake.insufficient_message) {
+    // Not an error on the server: the story was too short. Shown to the patient like one so they speak again.
+    throw new ApiClientError({ status: 400, code: 'STORY_TOO_SHORT', message: result.visit.intake.insufficient_message });
+  }
+  return result;
 }
 
-export function recordPlanPlayed(visitId, payload = {}) {
-  return apiRequest(`/api/visits/${visitId}/played`, { method: 'POST', body: payload });
+export async function confirmStory(visitId) {
+  return step(visitId, 'confirm-story', { method: 'POST' });
 }
 
-export function submitQuickCheck(visitId, payload) {
-  return apiRequest(`/api/visits/${visitId}/quick-check`, { method: 'POST', body: payload });
+export async function recordPlanPlayed(visitId) {
+  const data = await apiRequest(`/api/visits/${visitId}/played`, { method: 'POST' });
+  return { play_count: data.timesPlayed };
 }
 
-export function acceptPlan(visitId) {
-  return apiRequest(`/api/visits/${visitId}/accept`, { method: 'POST' });
+export async function submitQuickCheck(visitId, payload) {
+  const result = await apiRequest(`/api/visits/${visitId}/quick-check`, { method: 'POST', body: { transcript: payload.recall_text } });
+  const v = await rawVisit(visitId);
+  return { quick_check: toUiQuickCheck(result, v.plan), visit: toUiVisit(v, me()) };
 }
 
-export function generateDocuments(visitId) {
-  return apiRequest(`/api/visits/${visitId}/documents`, { method: 'POST' });
+export async function acceptPlan(visitId) {
+  return step(visitId, 'accept', { method: 'POST' });
 }
 
-// Doctor Consultation Flow
-export function getDoctorQueue() {
-  return apiRequest('/api/doctor/queue');
+export async function generateDocuments(visitId) {
+  const result = await step(visitId, 'documents', { method: 'POST' });
+  return { documents: result.visit.documents, visit: result.visit };
 }
 
-export function submitPlanDictation(visitId, payload) {
-  return apiRequest(`/api/visits/${visitId}/plan/dictation`, { method: 'POST', body: payload });
+// ---------- Doctor consultation flow
+export async function getDoctorQueue() {
+  const data = await apiRequest('/api/doctor/queue');
+  return { doctor_code: me()?.doctor_code, queue: data.queue.map(toUiQueueItem) };
 }
 
-export function updatePlan(visitId, payload) {
-  return apiRequest(`/api/visits/${visitId}/plan`, { method: 'PATCH', body: payload });
+export async function submitPlanDictation(visitId, payload) {
+  return step(visitId, 'plan/dictation', { method: 'POST', body: { dictation: payload.dictation_text } });
 }
 
-export function approvePlan(visitId) {
-  return apiRequest(`/api/visits/${visitId}/plan/approve`, { method: 'POST' });
+export async function updatePlan(visitId, payload) {
+  const current = await rawVisit(visitId); // the edited table holds only some fields; keep the rest from the server
+  const doctorPlan = toApiPlan(payload, current.plan?.doctorPlan);
+  return step(visitId, 'plan', { method: 'PATCH', body: { doctorPlan } });
 }
 
-export function completeVisit(visitId) {
-  return apiRequest(`/api/visits/${visitId}/complete`, { method: 'POST' });
+export async function approvePlan(visitId) {
+  return step(visitId, 'plan/approve', { method: 'POST' });
+}
+
+export async function completeVisit(visitId) {
+  return step(visitId, 'complete', { method: 'POST' });
 }

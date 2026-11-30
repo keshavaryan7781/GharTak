@@ -50,10 +50,10 @@ async def confirm_story(visit: Visit = Depends(visit_for), _: Patient = Depends(
 
 
 # ---------- Stage 2: in the room (doctor)
-async def set_plan(visit: Visit, plan: DoctorPlan, source: str) -> None:
+async def set_plan(visit: Visit, plan: DoctorPlan, source: str, dictation: str | None) -> None:
     """Store a new plan version, make the patient version (numbers copied by code), check it.
     Any new version cancels the old approval and the patient's old 'yes'."""
-    visit.plan = PlanState(version=visit.plan.version + 1, source=source, doctor_plan=plan)
+    visit.plan = PlanState(version=visit.plan.version + 1, source=source, dictation=dictation, doctor_plan=plan)
     visit.acceptance = Acceptance()
     visit.status = "plan_draft"
 
@@ -80,7 +80,7 @@ async def dictate_plan(request: Request, body: DictationIn, visit: Visit = Depen
     """P4 + P6. The doctor's spoken plan becomes a structured table plus the patient's version."""
     ensure_status(visit, *PLAN_EDITABLE)
     plan = tidy_plan(await ai.structure_plan(body.dictation, visit.doctor_language))
-    await set_plan(visit, plan, "dictation")
+    await set_plan(visit, plan, "dictation", body.dictation.strip())
     return visit_view(visit, "doctor")
 
 
@@ -89,7 +89,7 @@ async def dictate_plan(request: Request, body: DictationIn, visit: Visit = Depen
 async def edit_plan(request: Request, body: PlanEdit, visit: Visit = Depends(visit_for), _: Doctor = Depends(require_doctor)):
     """The doctor saves the edited table. The patient version is regenerated from the new numbers."""
     ensure_status(visit, *PLAN_EDITABLE)
-    await set_plan(visit, body.doctor_plan, visit.plan.source or "dictation")
+    await set_plan(visit, body.doctor_plan, visit.plan.source or "dictation", visit.plan.dictation)
     return visit_view(visit, "doctor")
 
 
