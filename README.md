@@ -254,7 +254,7 @@ Run this sequence with the seeded synthetic patient (**Ratan M.**, 52, Murshidab
 - **Lucky Ali** — Frontend Engineering (React, Zustand, TanStack Query, Tailwind CSS)  
   [GitHub](https://github.com/lucky-ali-786) · [LinkedIn](https://linkedin.com/in/lucky-ali-82b499331)
 - **Keshav Aryan** — Backend & AI Engineering (FastAPI, Beanie, MongoDB, Gemini API)
-
+  [GitHub](https://github.com/keshavaryan7781) · [LinkedIn](https://www.linkedin.com/in/keshav-aryan-ba2a63368)
 ## License
 
 This project is licensed under the MIT License.
