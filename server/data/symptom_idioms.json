@@ -1,0 +1,13 @@
+[
+  {"lang": "bn", "phrase": "বুকে চাপ", "literal": "pressure on the chest", "hint": "may describe chest pressure; ask about exertion, sweating, spreading to arm or jaw"},
+  {"lang": "bn", "phrase": "গ্যাস", "literal": "gas", "hint": "patients often call any chest or upper-stomach discomfort 'gas'; ask where exactly and what brings it on"},
+  {"lang": "bn", "phrase": "বুক জ্বালা", "literal": "chest burning", "hint": "may describe burning behind the breastbone; ask about meals, lying down, exertion"},
+  {"lang": "bn", "phrase": "মাথা ঘোরা", "literal": "head spinning", "hint": "may describe dizziness or feeling faint; ask whether the room spins"},
+  {"lang": "bn", "phrase": "হাঁপ ধরা", "literal": "catching breath", "hint": "may describe breathlessness; ask about exertion and lying flat"},
+  {"lang": "bn", "phrase": "শরীর দুর্বল", "literal": "body weak", "hint": "very general; ask what exactly they cannot do and since when"},
+  {"lang": "bn", "phrase": "পেটে ব্যথা", "literal": "stomach pain", "hint": "'pet' can mean anywhere from chest to lower belly; ask them to point"},
+  {"lang": "hi", "phrase": "सीने में भारीपन", "literal": "heaviness in the chest", "hint": "may describe chest pressure; ask about exertion, sweating, spreading to arm or jaw"},
+  {"lang": "hi", "phrase": "गैस", "literal": "gas", "hint": "patients often call any chest or upper-stomach discomfort 'gas'; ask where exactly and what brings it on"},
+  {"lang": "hi", "phrase": "चक्कर", "literal": "spinning", "hint": "may describe dizziness, vertigo or near-fainting; clarify"},
+  {"lang": "hi", "phrase": "सांस फूलना", "literal": "breath swelling", "hint": "may describe breathlessness; ask about exertion and lying flat"}
+]

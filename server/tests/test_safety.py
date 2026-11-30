@@ -70,3 +70,11 @@ def test_quick_check_fills_skipped_items_and_computes_done(plan, draft):
     assert by["m1"].severity == "low"  # correct is never high
     assert by["w1"].status == "missing" and by["w1"].severity == "high" and by["w1"].re_explanation_patient_lang
     assert r.all_high_severity_correct is False
+
+
+def test_sentence_must_state_the_dose(plan, draft):
+    assert draft_issues(plan, draft) == []  # demo sentences say ৭৫ and ২০ (Bengali digits)
+    draft.medicines[0].text_patient_lang = "অ্যাসপিরিন — দিনে ১ বার, দুপুরে খাওয়ার পরে।"  # dose dropped
+    assert any("does not say the dose 75" in i for i in draft_issues(plan, draft))
+    draft.medicines[0].text_patient_lang = "Aspirin 50 mg once a day"  # wrong dose
+    assert any("does not say the dose 75" in i for i in draft_issues(plan, draft))
