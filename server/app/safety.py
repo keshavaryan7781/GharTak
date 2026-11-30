@@ -1,4 +1,6 @@
 """Rules that code enforces on AI output. Nothing here calls an AI; everything is deterministic and tested."""
+import re
+import unicodedata
 from datetime import datetime, timezone
 
 from app.schemas import (DoctorPlan, PatientMedicine, PatientPlan, PatientPlanDraft, PatientTest,
@@ -44,7 +46,17 @@ def draft_issues(plan: DoctorPlan, draft: PatientPlanDraft) -> list[str]:
         issues.append(f"next steps: plan has {len(plan.next_steps)}, translation has {len(draft.next_steps_patient_lang)}")
     if len(draft.lifestyle_patient_lang) != len(plan.lifestyle):  # an extra line here would be advice the doctor never gave
         issues.append(f"advice: plan has {len(plan.lifestyle)}, translation has {len(draft.lifestyle_patient_lang)}")
+    sentences = {x.id: x.text_patient_lang for x in draft.medicines}
+    for m in plan.medicines:  # the sentence the patient hears must state the doctor's dose
+        if m.dose_amount is not None and m.medicine_id in sentences and m.dose_amount not in numbers_in(sentences[m.medicine_id]):
+            issues.append(f"{m.medicine_id}: the sentence does not say the dose {m.dose_amount:g}")
     return issues
+
+
+def numbers_in(text: str) -> set[float]:
+    """Numbers written as digits in any script (৭৫ and ७५ count as 75)."""
+    ascii_digits = "".join(str(unicodedata.digit(c)) if c.isdigit() else c for c in text)
+    return {float(n) for n in re.findall(r"\d+(?:\.\d+)?", ascii_digits)}
 
 
 def merge_patient_plan(plan: DoctorPlan, draft: PatientPlanDraft) -> PatientPlan:

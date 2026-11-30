@@ -5,7 +5,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, 
 // The in-browser fake backend (localEngine.js) invents clinical content and skips every server safety check.
 // It runs ONLY when explicitly switched on for offline UI work, never as a silent fallback.
 const USE_LOCAL_ENGINE = import.meta.env.VITE_USE_LOCAL_ENGINE === 'true';
-const TIMEOUT_MS = 30000; // AI steps can take several seconds; give up after 30 s
+const TIMEOUT_MS = 90000; // one step can need up to 3 AI calls (each capped at 27 s on the server)
 
 export class ApiClientError extends Error {
   constructor({ status, code, message, detail }) {

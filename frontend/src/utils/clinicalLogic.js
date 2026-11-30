@@ -219,6 +219,11 @@ export function detectPlanMismatch(plan) {
         : ['Dose or schedule in the native translation does not match the edited table.'],
     };
   }
+  // Plans from the server were already checked there (structured numbers + dose in every sentence).
+  // Matching words against the English back-translation would wrongly block "75 milligrams" vs "75 mg".
+  if (plan.version !== undefined) {
+    return { hasMismatch: false, reasons: [] };
+  }
   const backText = String(plan.english_back_translation || '').toLowerCase();
   const reasons = [];
 
