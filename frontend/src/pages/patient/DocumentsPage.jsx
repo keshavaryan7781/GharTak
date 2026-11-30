@@ -148,15 +148,15 @@ export default function DocumentsPage() {
               <div className="space-y-4 text-sm sm:text-base text-slate-800 leading-relaxed">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">Clinical Summary</h3>
-                  <p className="mt-1">{docs.local_doctor_letter.summary}</p>
+                  <p className="mt-1 whitespace-pre-line">{docs.local_doctor_letter.summary}</p>
                 </div>
-                <div>
+                {docs.local_doctor_letter.medicines_text ? (<div>
                   <h3 className="text-sm font-bold text-slate-900">Approved Medications</h3>
                   <pre className="mt-1 whitespace-pre-wrap font-sans text-sm sm:text-base text-slate-800">
                     {docs.local_doctor_letter.medicines_text}
                   </pre>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>) : null}
+                {docs.local_doctor_letter.tests_text || docs.local_doctor_letter.warnings_text ? (<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">Investigations Ordered</h3>
                     <pre className="mt-1 whitespace-pre-wrap font-sans text-sm text-slate-800">
@@ -169,7 +169,7 @@ export default function DocumentsPage() {
                       {docs.local_doctor_letter.warnings_text}
                     </pre>
                   </div>
-                </div>
+                </div>) : null}
                 <div className="border-t border-slate-200 pt-3">
                   <span className="font-bold text-slate-900">Follow-up: </span>
                   <span>{docs.local_doctor_letter.follow_up}</span>

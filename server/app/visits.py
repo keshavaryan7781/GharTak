@@ -71,7 +71,9 @@ def doctor_card(doctor: Doctor) -> dict:
 
 def patient_card(patient: Patient) -> dict:
     return {"name": patient.name, "age": patient.age, "sex": patient.sex,
-            "language": patient.language, "homeDistrict": patient.home_district}
+            "language": patient.language, "homeDistrict": patient.home_district,
+            "localDoctorName": patient.local_doctor.name if patient.local_doctor else None,
+            "ashaName": patient.asha.name if patient.asha else None}
 
 
 def visit_view(visit: Visit, role: str) -> dict:

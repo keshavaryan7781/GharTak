@@ -20,8 +20,13 @@
             "age": 52,
             "sex": "M",
             "language": "bn",
-            "homeDistrict": "Murshidabad"
-          }
+            "homeDistrict": "Murshidabad",
+            "localDoctorName": "Dr. Local (synthetic)",
+            "ashaName": "Rina (synthetic)"
+          },
+          "chiefComplaint": "Chest pressure on walking fast or climbing stairs for 2 months, which the patient calls 'gas'",
+          "flagCount": 4,
+          "lastQuickCheck": null
         }
       ]
     }

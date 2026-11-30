@@ -1,9 +1,28 @@
+// Same codes and tiers as server/app/lang.py (GET /api/languages); used offline for labels and speech.
 export const SUPPORTED_LANGUAGES = [
   { code: 'bn', locale: 'bn-IN', label: 'বাংলা (Bengali)', nativeName: 'বাংলা', englishName: 'Bengali', experimental: false },
   { code: 'hi', locale: 'hi-IN', label: 'हिन्दी (Hindi)', nativeName: 'हिन्दी', englishName: 'Hindi', experimental: false },
+  { code: 'en', locale: 'en-IN', label: 'English (English)', nativeName: 'English', englishName: 'English', experimental: false },
   { code: 'as', locale: 'as-IN', label: 'অসমীয়া (Assamese)', nativeName: 'অসমীয়া', englishName: 'Assamese', experimental: true },
+  { code: 'brx', locale: 'brx-IN', label: 'बड़ो (Bodo)', nativeName: 'बड़ो', englishName: 'Bodo', experimental: true },
+  { code: 'doi', locale: 'doi-IN', label: 'डोगरी (Dogri)', nativeName: 'डोगरी', englishName: 'Dogri', experimental: true },
+  { code: 'gu', locale: 'gu-IN', label: 'ગુજરાતી (Gujarati)', nativeName: 'ગુજરાતી', englishName: 'Gujarati', experimental: true },
+  { code: 'kn', locale: 'kn-IN', label: 'ಕನ್ನಡ (Kannada)', nativeName: 'ಕನ್ನಡ', englishName: 'Kannada', experimental: true },
+  { code: 'ks', locale: 'ks-IN', label: 'کٲشُر (Kashmiri)', nativeName: 'کٲشُر', englishName: 'Kashmiri', experimental: true },
+  { code: 'kok', locale: 'kok-IN', label: 'कोंकणी (Konkani)', nativeName: 'कोंकणी', englishName: 'Konkani', experimental: true },
+  { code: 'mai', locale: 'mai-IN', label: 'मैथिली (Maithili)', nativeName: 'मैथिली', englishName: 'Maithili', experimental: true },
+  { code: 'ml', locale: 'ml-IN', label: 'മലയാളം (Malayalam)', nativeName: 'മലയാളം', englishName: 'Malayalam', experimental: true },
+  { code: 'mni', locale: 'mni-IN', label: 'মৈতৈলোন্ (Manipuri)', nativeName: 'মৈতৈলোন্', englishName: 'Manipuri', experimental: true },
+  { code: 'mr', locale: 'mr-IN', label: 'मराठी (Marathi)', nativeName: 'मराठी', englishName: 'Marathi', experimental: true },
+  { code: 'ne', locale: 'ne-NP', label: 'नेपाली (Nepali)', nativeName: 'नेपाली', englishName: 'Nepali', experimental: true },
   { code: 'or', locale: 'or-IN', label: 'ଓଡ଼ିଆ (Odia)', nativeName: 'ଓଡ଼ିଆ', englishName: 'Odia', experimental: true },
-  { code: 'en', locale: 'en-IN', label: 'English', nativeName: 'English', englishName: 'English', experimental: false },
+  { code: 'pa', locale: 'pa-IN', label: 'ਪੰਜਾਬੀ (Punjabi)', nativeName: 'ਪੰਜਾਬੀ', englishName: 'Punjabi', experimental: true },
+  { code: 'sa', locale: 'sa-IN', label: 'संस्कृतम् (Sanskrit)', nativeName: 'संस्कृतम्', englishName: 'Sanskrit', experimental: true },
+  { code: 'sat', locale: 'sat-IN', label: 'ᱥᱟᱱᱛᱟᱲᱤ (Santali)', nativeName: 'ᱥᱟᱱᱛᱟᱲᱤ', englishName: 'Santali', experimental: true },
+  { code: 'sd', locale: 'sd-IN', label: 'سنڌي (Sindhi)', nativeName: 'سنڌي', englishName: 'Sindhi', experimental: true },
+  { code: 'ta', locale: 'ta-IN', label: 'தமிழ் (Tamil)', nativeName: 'தமிழ்', englishName: 'Tamil', experimental: true },
+  { code: 'te', locale: 'te-IN', label: 'తెలుగు (Telugu)', nativeName: 'తెలుగు', englishName: 'Telugu', experimental: true },
+  { code: 'ur', locale: 'ur-IN', label: 'اردو (Urdu)', nativeName: 'اردو', englishName: 'Urdu', experimental: true },
 ];
 
 export const VISIT_STATUS = {
@@ -40,6 +59,18 @@ export function mapApiError(error) {
   const status = error?.status ?? error?.response?.status ?? 0;
   const code = (error?.code || error?.detail?.code || '').toUpperCase();
   const rawMessage = error?.message || error?.detail?.message || '';
+
+  if (code === 'STORY_TOO_SHORT') {
+    return {
+      code,
+      status: 400,
+      severity: 'warning',
+      title: 'Please tell us a little more',
+      message: rawMessage,
+      retryable: false,
+      blocksApproval: false,
+    };
+  }
 
   if (code === 'DOCTOR_CODE_NOT_FOUND' || (status === 404 && code.includes('DOCTOR'))) {
     return {
@@ -432,8 +463,8 @@ export function validateRegistration(role, form) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim())) {
       errors.email = 'Enter a valid email address.';
     }
-    if (String(form.password || '').length < 6) {
-      errors.password = 'Password must be at least 6 characters.';
+    if (String(form.password || '').length < 8) {
+      errors.password = 'Password must be at least 8 characters.';
     }
     if (!String(form.hospital || '').trim()) {
       errors.hospital = 'Hospital or clinic name is required.';
