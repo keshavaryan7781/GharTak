@@ -1,0 +1,23 @@
+# Backend on Render: New > Blueprint > pick this repo. Render asks for the values marked "sync: false".
+services:
+  - type: web
+    name: ghartak-api
+    runtime: docker
+    rootDir: server
+    plan: free
+    region: singapore # closest to India
+    branch: main
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8080" # the port in server/Dockerfile
+      - key: SEED_DEMO
+        value: "true" # synthetic demo logins, created only if missing
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: ALLOWED_ORIGIN # the Vercel address, e.g. https://ghartak.vercel.app (no slash at the end)
+        sync: false
