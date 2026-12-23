@@ -56,6 +56,15 @@ export async function registerDoctor(payload) {
   return toUiSession(await apiRequest('/api/auth/register/doctor', { method: 'POST', body: toApiDoctorRegistration(payload) }));
 }
 
+// ---------- Voice
+export async function listen(recording) {
+  return (await apiRequest('/api/voice/listen', { method: 'POST', body: recording })).text;
+}
+
+export function speak(text) {
+  return apiRequest('/api/voice/speak', { method: 'POST', body: { text } }); // a WAV blob
+}
+
 // ---------- Patient visit flow
 export async function createVisit(payload) {
   return visitResult(await apiRequest('/api/visits', { method: 'POST', body: { doctorCode: payload.doctor_code } }));

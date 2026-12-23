@@ -205,7 +205,11 @@ class JoinVisit(Camel):
 
 
 class StoryIn(Camel):
-    transcript: str = Field(min_length=1, max_length=20_000)  # what Wispr Flow typed; corrections are sent the same way
+    transcript: str = Field(min_length=1, max_length=20_000)  # what the mic button heard or the user typed; corrections are sent the same way
+
+
+class SpeakIn(Camel):
+    text: str = Field(min_length=1, max_length=2_000)
 
 
 class DictationIn(Camel):

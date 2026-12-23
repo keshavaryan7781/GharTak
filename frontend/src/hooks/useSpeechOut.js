@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { speak as fetchSpeech } from '../api/endpoints.js';
 import { useVisitUIStore } from '../store/useVisitUIStore.js';
 import { getPatientStrings, resolveSpeechLocale } from '../utils/clinicalLogic.js';
 
@@ -14,9 +15,19 @@ function loadVoices() {
   });
 }
 
+// One shared player for voices made by the server.
+const player = typeof Audio === 'undefined' ? null : new Audio();
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const spoken = new Map(); // text -> blob address, so replays cost nothing
+
+async function serverSpeech(text) {
+  if (!spoken.has(text)) spoken.set(text, URL.createObjectURL(await fetchSpeech(text)));
+  return spoken.get(text);
+}
+
 /**
- * Browser speech synthesis wrapper supporting bn-IN, hi-IN, en-IN
- * with graceful large-text visual fallback when native voices are unavailable.
+ * Reads text aloud: the device's own voice if it has one for the language (free, instant),
+ * otherwise a voice made by the server, otherwise a notice with the text left on screen.
  */
 export function useSpeechOut() {
   const isSpeaking = useVisitUIStore((s) => s.isSpeaking);
@@ -34,6 +45,7 @@ export function useSpeechOut() {
 
   const stop = useCallback(() => {
     clearFallbackTimer();
+    player?.pause();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -66,28 +78,38 @@ export function useSpeechOut() {
         'speechSynthesis' in window &&
         typeof window.SpeechSynthesisUtterance !== 'undefined';
 
-      if (!hasSpeechApi) {
-        setSpeaking(true, id, content);
-        fallbackTimerRef.current = setTimeout(() => {
-          setSpeaking(false, null, '');
-        }, Math.min(12000, Math.max(4000, content.length * 65)));
-        return;
+      const isCurrent = () => useVisitUIStore.getState().speakingId === id;
+
+      // Phones allow sound only from a tap. Starting the player now keeps it allowed when the voice arrives.
+      if (player) {
+        player.onended = null; // the end of the silence is not the end of the sentence
+        player.src = SILENCE;
+        player.play().catch(() => {});
       }
 
       setSpeaking(true, id, '');
-      loadVoices()
+      (hasSpeechApi ? loadVoices() : Promise.resolve([]))
         .then((voices) => {
-          if (useVisitUIStore.getState().speakingId !== id) return; // stopped while voices were loading
+          if (!isCurrent()) return; // stopped while voices were loading
           const langPrefix = locale.split('-')[0].toLowerCase();
           const voice =
             voices.find((v) => v.lang?.toLowerCase().replace('_', '-') === locale.toLowerCase()) ||
             voices.find((v) => v.lang?.toLowerCase().startsWith(langPrefix));
 
           if (!voice) {
-            // No voice for this language: never let a wrong-language voice read it. Show a notice instead.
-            setSpeaking(true, id, getPatientStrings(langPrefix).noVoice);
-            fallbackTimerRef.current = setTimeout(() => setSpeaking(false, null, ''), 7000);
-            return;
+            // Never let a wrong-language voice read it: ask the server for a voice, or show a notice.
+            return serverSpeech(content)
+              .then((url) => {
+                if (!isCurrent()) return undefined;
+                player.onended = () => setSpeaking(false, null, '');
+                player.src = url;
+                return player.play();
+              })
+              .catch(() => {
+                if (!isCurrent()) return;
+                setSpeaking(true, id, getPatientStrings(langPrefix).noVoice);
+                fallbackTimerRef.current = setTimeout(() => setSpeaking(false, null, ''), 7000);
+              });
           }
 
           const utterance = new window.SpeechSynthesisUtterance(content);
@@ -104,7 +126,7 @@ export function useSpeechOut() {
 
           // Safety timer in case headless/mobile browsers don't fire onend
           fallbackTimerRef.current = setTimeout(() => {
-            if (useVisitUIStore.getState().speakingId === id) setSpeaking(false, null, '');
+            if (isCurrent()) setSpeaking(false, null, '');
           }, Math.min(60000, Math.max(4500, content.length * 90)));
         })
         .catch(() => setSpeaking(false, null, ''));

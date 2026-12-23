@@ -396,6 +396,7 @@ export default function PlanCheckPage() {
           <form onSubmit={handleQuickCheckSubmit} className="space-y-4">
             <VoiceTextarea
               id="quick-check-textarea"
+              lang={langCode}
               label={langCode === 'en' ? 'Your Plan in Your Own Words' : t.quickCheckTitle}
               value={recallText}
               onChange={(e) => setRecallText(e.target.value)}

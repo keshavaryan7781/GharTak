@@ -150,6 +150,7 @@ export default function StoryReadbackPage() {
 
                 <VoiceTextarea
                   id="patient-story-textarea"
+                  lang={langCode}
                   label={langCode === 'en' ? 'Your Symptoms' : `${t.storyTitle}`}
                   value={rawText}
                   onChange={(e) => setRawText(e.target.value)}

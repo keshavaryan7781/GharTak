@@ -5,7 +5,7 @@ it into each language, checks every label is present and not empty, and writes f
 The result is EXPERIMENTAL: it needs a native speaker's review before real use.
 
 Run from server/ (needs GEMINI_API_KEY):
-    .venv/bin/python -m scripts.gen_ui_strings            # only languages not generated yet
+    .venv/bin/python -m scripts.gen_ui_strings            # only labels not generated yet
     .venv/bin/python -m scripts.gen_ui_strings or ta      # (re)generate just these
 """
 import asyncio
@@ -42,24 +42,25 @@ def prompt(lang: str, en: dict) -> str:
 
 async def main(codes: list[str]):
     en = json.loads((I18N / "en.json").read_text(encoding="utf-8"))
-    Labels = create_model("Labels", **{k: (str, Field(min_length=1)) for k in en})  # every label required
     out_path = I18N / "patientStrings.json"
     done = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
 
-    todo = codes or [c for c in LANGUAGES if c not in HAND_WRITTEN and c not in done]
+    todo = codes or [c for c in LANGUAGES if c not in HAND_WRITTEN and en.keys() - done.get(c, {}).keys()]
     for code in todo:
         name = LANGUAGES[code]["name"]
+        wanted = en if code in codes else {k: v for k, v in en.items() if k not in done.get(code, {})}
+        Labels = create_model("Labels", **{k: (str, Field(min_length=1)) for k in wanted})  # every label required
         try:
-            labels = await gemini.generate(prompt(name, en), Labels, "fast", SYSTEM)
+            labels = await gemini.generate(prompt(name, wanted), Labels, "fast", SYSTEM)
         except ApiError as e:
             print(f"  {code:4} {name:10} FAILED ({e.code}); run again later for this language")
             continue
-        done[code] = labels.model_dump()
+        done[code] = done.get(code, {}) | labels.model_dump()
         out_path.write_text(json.dumps(done, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        print(f"  {code:4} {name:10} ok: {done[code]['yesCorrect']} | {done[code]['playAudio']}")
+        print(f"  {code:4} {name:10} ok: {done[code]['micStart']} | {done[code]['playAudio']}")
         await asyncio.sleep(2)  # stay under the free tier's requests-per-minute limit
 
-    missing = [c for c in LANGUAGES if c not in HAND_WRITTEN and c not in done]
+    missing = [c for c in LANGUAGES if c not in HAND_WRITTEN and en.keys() - done.get(c, {}).keys()]
     print(f"\n{len(done)} languages in {out_path.name}" + (f"; still missing: {', '.join(missing)}" if missing else ""))
 
 

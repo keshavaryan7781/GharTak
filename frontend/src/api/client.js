@@ -34,6 +34,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
     return handleLocalApiRequest(method, path, body, token);
   }
 
+  const isBlob = body instanceof Blob; // a voice recording is sent as it is
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let response;
@@ -41,11 +42,11 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined ? { 'Content-Type': isBlob ? body.type : 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined || isBlob ? body : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch (err) {
@@ -58,6 +59,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
   }
 
   const contentType = response.headers.get('content-type') || '';
+  if (response.ok && contentType.startsWith('audio/')) return response.blob();
   const data = contentType.includes('application/json') ? await response.json() : null;
   if (!response.ok) {
     throw new ApiClientError({

@@ -3,7 +3,7 @@
   "joinSubtitle": "Enter the OPD code printed on your slip (e.g. DR-DEMO1) or token number.",
   "startVisit": "Start Visit",
   "storyTitle": "Tell Your Problem",
-  "storySubtitle": "Tap the box below and dictate or type how you have been feeling.",
+  "storySubtitle": "Tap the green button below and speak in your language, or type.",
   "storyPlaceholder": "Example: High fever and dry cough for 3 days, mild breathlessness at night...",
   "prepareReadback": "Prepare Summary",
   "readbackTitle": "Listen & Check — Is This Correct?",
@@ -24,5 +24,11 @@
   "printSave": "Print / Save PDF",
   "playAudio": "Play Audio",
   "stopAudio": "Stop Audio",
-  "noVoice": "There is no voice for this language on this phone. Please read the text, or ask someone to read it to you."
+  "noVoice": "There is no voice for this language on this phone. Please read the text, or ask someone to read it to you.",
+  "micStart": "Tap and speak",
+  "micStop": "Tap when finished",
+  "micWriting": "Writing your words...",
+  "micDenied": "Please allow the microphone, then tap again.",
+  "micSilent": "We did not hear you. Please tap and speak again.",
+  "micFailed": "That did not work. Please try again, or type here."
 }

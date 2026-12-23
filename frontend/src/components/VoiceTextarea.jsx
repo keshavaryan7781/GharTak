@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic } from 'lucide-react';
+import { LoaderCircle, Mic, Square } from 'lucide-react';
+import { useSpeechIn } from '../hooks/useSpeechIn.js';
 import { cn } from '../lib/utils.js';
+import { getPatientStrings } from '../utils/clinicalLogic.js';
 
 /**
- * High-contrast focusable textarea optimized for voice dictation and touch input.
+ * Mic button plus a text box: speak, see the words, correct them by typing if needed.
  * Switches to Mint Wash tint (#F0FDFA) with Calm Clinical Teal focus ring when active.
  */
 export function VoiceTextarea({
@@ -18,11 +20,20 @@ export function VoiceTextarea({
   indic = false,
   large = true,
   disabled = false,
+  lang = 'en',
   className,
   ...props
 }) {
   const textareaRef = useRef(null);
   const [focused, setFocused] = useState(false);
+  const t = getPatientStrings(lang);
+  // Spoken words are added after what is already in the box, so a story can be told in parts.
+  const mic = useSpeechIn((text) => {
+    const before = (textareaRef.current?.value || '').trim();
+    onChange({ target: { value: before ? `${before} ${text}` : text } });
+  });
+  const recording = mic.status === 'recording';
+  const writing = mic.status === 'writing';
 
   useEffect(() => {
     if (autoFocus && textareaRef.current) {
@@ -44,11 +55,33 @@ export function VoiceTextarea({
           >
             {label}
           </label>
-          <span className="inline-flex h-5 items-center gap-1.5 text-xs font-medium text-teal-800 whitespace-nowrap shrink-0">
-            <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{focused ? 'Listening / ready for input' : 'Tap box to speak or type'}</span>
-          </span>
         </div>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={recording ? mic.stop : mic.start}
+        disabled={disabled || writing}
+        className={cn(
+          'inline-flex w-full items-center justify-center gap-3 rounded-2xl font-semibold text-white transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-wait disabled:opacity-70',
+          large ? 'min-h-16 px-5 py-4 text-xl' : 'min-h-12 px-4 py-2.5 text-base sm:w-auto',
+          recording ? 'bg-red-700 hover:bg-red-800' : 'bg-teal-700 hover:bg-teal-800',
+          indic && 'indic-text'
+        )}
+      >
+        {writing ? (
+          <LoaderCircle className="h-6 w-6 shrink-0 animate-spin" aria-hidden="true" />
+        ) : recording ? (
+          <Square className="h-5 w-5 shrink-0 animate-pulse fill-current" aria-hidden="true" />
+        ) : (
+          <Mic className="h-6 w-6 shrink-0" aria-hidden="true" />
+        )}
+        <span aria-live="polite">{writing ? t.micWriting : recording ? t.micStop : t.micStart}</span>
+      </button>
+      {mic.error ? (
+        <p role="alert" className={cn('text-base font-medium text-red-800', indic && 'indic-text')}>
+          {t[mic.error]}
+        </p>
       ) : null}
 
       <div

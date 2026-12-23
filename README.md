@@ -17,7 +17,7 @@ GharTak ("all the way home") is a voice-first clinical communication web applica
 
 - **Deterministic Zero-Drift Number Locking (`422 PLAN_MISMATCH`):** When generating the patient's native-language medication plan, the LLM outputs simplified prose keyed by item ID (`m1`, `t1`, `w1`). Server-side Python code copies exact dosages, timings, food relations, and durations directly from the doctor's structured plan and blocks approval with `422 PLAN_MISMATCH` if any field or count drifts.
 - **Two Mandatory Human Gates:** Unverified AI output never crosses between roles. **Gate 1** requires the patient to hear and confirm a 2–4 sentence native read-back (`Yes / Fix`) before the doctor's queue receives the summary; **Gate 2** requires the doctor to review an English back-translation and explicitly click **Approve** before the patient can see or hear the care plan.
-- **Voice-First Input & Output (Zero Speech-API Lock-In):** Caregivers (native language) and doctors (English) dictate naturally into high-contrast focused textareas via **Wispr Flow** (desktop & Android), while patients listen to read-backs, schedules, and re-explanations through the browser **Web Speech API (`speechSynthesis`)** with large-text fallback.
+- **Built-In Voice, Nothing to Install:** Patients and doctors tap a mic button and speak; the recording goes to the backend and **Gemini Transcribe** returns the exact words (verbatim mode, never stored). Read-backs, schedules, and re-explanations play in the phone's own voice, or in a **Gemini TTS** voice when the phone has none for that language. Typing and dictation tools such as Wispr Flow still work in the same boxes.
 - **Closed-Loop Voice Teach-Back (Quick Check):** After listening to the approved plan (with play count tracked), the patient explains the regimen back in their own words. The backend grades every plan item (`correct`, `wrong`, `missing`, `unclear`), flags dose/timing/warning errors as high severity, and re-explains only the missed items until understood.
 - **Dual-Tier Gemini Orchestration:** A unified FastAPI AI orchestrator routes requests across fast and strong Gemini models via `google-genai` with strict JSON schemas, `temperature: 0`, a 30-second timeout, and 1 error-aware auto-retry—backed by a complete mock layer so frontend and backend develop in parallel.
 - **Privacy & Clinical Boundaries:** Synthetic demo data only, role-based JWT access control, strict visit state-machine enforcement (`409 INVALID_STATUS`), no patient text written to server logs, and visible `"AI draft — verify"` badges on every AI-generated block.
@@ -28,9 +28,9 @@ GharTak ("all the way home") is a voice-first clinical communication web applica
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│                       VOICE INPUT LAYER (Wispr Flow)                       │
+│                VOICE INPUT LAYER (mic button, any browser)                 │
 │  Patient / Caregiver (Native Speech)  |  Doctor (English Speech)           │
-│  Types directly into focused textareas across desktop & Android            │
+│  Recording -> backend -> Gemini Transcribe -> editable text box            │
 └─────────────────────────────────────┬──────────────────────────────────────┘
                                       │
                                       ▼
@@ -94,7 +94,7 @@ completed ◄── patient_accepted ◄── plan_approved ◄─────�
 | **Frontend (`client/`)** | React (Vite), JavaScript, React Router, Tailwind CSS v4, shadcn/ui, Zustand, TanStack Query (3s polling), Browser Web Speech API (`speechSynthesis`), `@media print` |
 | **Backend (`server/`)** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, Role-Based JWT Auth, Passlib/bcrypt |
 | **Database** | MongoDB 7 (Docker container), Beanie ODM (async MongoDB driver) |
-| **AI & Voice** | Google Gemini API (`google-genai` Python SDK — Fast & Strong tiers), Wispr Flow (voice-to-text) |
+| **AI & Voice** | Google Gemini API (`google-genai` Python SDK — Fast & Strong tiers), Gemini Transcribe (speech-to-text), device voices + Gemini TTS (text-to-speech) |
 | **Testing** | Vitest (frontend), pytest + synthetic prompt evaluation harness (backend) |
 
 ---
@@ -241,7 +241,7 @@ Open `http://localhost:3000`.
 
 Run this sequence with the seeded synthetic patient (**Ratan M.**, 52, Murshidabad) and doctor code **`DR-DEMO1`**:
 
-1. **Join & Intake:** Log in as patient, enter `DR-DEMO1`, and dictate the Bengali symptom story via Wispr Flow (*two months of "gas", chest pressure `"বুকে চাপ"`, sweating on stairs*).
+1. **Join & Intake:** Log in as patient, enter `DR-DEMO1`, and tap the mic and speak the Bengali symptom story (*two months of "gas", chest pressure `"বুকে চাপ"`, sweating on stairs*).
 2. **Human Gate 1:** Play the Bengali read-back audio and tap **Yes**; verify the patient appears in the Doctor Queue with a `"Summary Ready"` badge and ambiguity flags.
 3. **Zero-Drift Plan Guard:** Dictate the treatment plan in English, edit a dose, confirm `422 PLAN_MISMATCH` blocks un-synced approval, regenerate the Bengali plan + English back-translation, and click **Approve**.
 4. **Teach-Back Catch:** On the patient screen, play the Bengali schedule, then dictate *"aspirin at night"* while skipping warning signs during Quick Check—verify high-severity error flags trigger targeted re-explanations and turn green on retry.

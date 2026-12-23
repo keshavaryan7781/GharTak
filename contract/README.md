@@ -56,6 +56,8 @@ Recreate them any time with `python -m scripts.seed` (also deletes their old vis
 | `POST /api/visits/{id}/accept` | patient | `plan_approved` + last quick check passed | `patient_accepted` | 29 |
 | `POST /api/visits/{id}/documents` | either | after approval | | 30 |
 | `POST /api/visits/{id}/complete` | doctor | `patient_accepted` | `completed` | 31 |
+| `POST /api/voice/listen` (body: the recording, not JSON) → `{text}` | logged in (max 15/min) | | | |
+| `POST /api/voice/speak` `{text}` → WAV audio | logged in (max 20/min) | | | |
 
 Example numbers refer to files in `examples/` (`NN_name.json`). Files ending in `__error` show an error response.
 

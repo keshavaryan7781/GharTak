@@ -15,7 +15,7 @@ from app.demo import create_demo_accounts
 from app.errors import ApiError
 from app.lang import LANGUAGES
 from app.limiter import limiter
-from app.routers import auth, visit_steps, visits
+from app.routers import auth, visit_steps, visits, voice
 
 MAX_BODY_BYTES = 200_000
 
@@ -41,8 +41,9 @@ def error(status: int, code: str, detail=None) -> JSONResponse:
 @app.middleware("http")
 async def limit_body_size(request: Request, call_next):
     # shortcut: trusts Content-Length; a chunked upload without it slips through. Fine for a browser client.
-    if int(request.headers.get("content-length") or 0) > MAX_BODY_BYTES:
-        return error(413, "BODY_TOO_LARGE", f"Max {MAX_BODY_BYTES} bytes")
+    limit = voice.MAX_AUDIO_BYTES if request.url.path == "/api/voice/listen" else MAX_BODY_BYTES
+    if int(request.headers.get("content-length") or 0) > limit:
+        return error(413, "BODY_TOO_LARGE", f"Max {limit} bytes")
     return await call_next(request)
 
 
@@ -97,3 +98,4 @@ async def languages():
 app.include_router(auth.router)
 app.include_router(visits.router)
 app.include_router(visit_steps.router)
+app.include_router(voice.router)
