@@ -87,6 +87,14 @@ export function mapApiError(error) {
     };
   }
 
+  if (code === 'ALREADY_REGISTERED') {
+    return { code, status, severity: 'error', title: 'Account already exists', message: rawMessage, retryable: false, blocksApproval: false };
+  }
+
+  if (code.startsWith('GOOGLE_') || code.startsWith('CAPTCHA_')) {
+    return { code, status, severity: 'error', title: 'Could not sign you in', message: rawMessage, retryable: false, blocksApproval: false };
+  }
+
   if (code === 'INVALID_STATUS' || status === 409) {
     return {
       code: 'INVALID_STATUS',
@@ -437,41 +445,41 @@ export function sortQueueByToken(visits = []) {
 /**
  * Validates registration inputs and returns field error messages.
  */
-export function validateRegistration(role, form) {
+export function validateRegistration(role, form, t = EN_STRINGS) {
   const errors = {};
   if (!String(form.name || '').trim()) {
-    errors.name = 'Full name is required.';
+    errors.name = t.errName;
   }
 
   if (role === 'patient') {
     const phoneDigits = String(form.phone || '').replace(/\D/g, '');
     if (phoneDigits.length < 10) {
-      errors.phone = 'Enter a valid 10-digit phone number.';
+      errors.phone = t.errPhone;
     }
     const pinDigits = String(form.pin || '').trim();
-    if (!/^\d{4,6}$/.test(pinDigits)) {
-      errors.pin = 'Enter a 4 to 6 digit numeric PIN.';
+    if (!form.google_credential && !/^\d{4,6}$/.test(pinDigits)) {
+      errors.pin = t.errPin;
     }
     if (!form.preferred_language) {
-      errors.preferred_language = 'Select your preferred language.';
+      errors.preferred_language = t.chooseLanguage;
     }
     if (!form.age || Number(form.age) < 1 || Number(form.age) > 120) {
-      errors.age = 'Enter a valid age.';
+      errors.age = t.errAge;
     }
     if (!form.sex) {
       errors.sex = 'Select sex.';
     }
     if (!String(form.home_district || '').trim()) {
-      errors.home_district = 'Enter home district.';
+      errors.home_district = t.errDistrict;
     }
     if (!form.consent) {
-      errors.consent = 'Please confirm consent to continue.';
+      errors.consent = t.errConsent;
     }
   } else {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim())) {
+    if (!form.google_credential && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim())) {
       errors.email = 'Enter a valid email address.';
     }
-    if (String(form.password || '').length < 8) {
+    if (!form.google_credential && String(form.password || '').length < 8) {
       errors.password = 'Password must be at least 8 characters.';
     }
     if (!String(form.hospital || '').trim()) {
@@ -495,6 +503,8 @@ export function getPatientStrings(langCode = 'bn') {
   const code = String(langCode || 'bn').toLowerCase().split('-')[0];
   if (code === 'hi') {
     return {
+      ...EN_STRINGS,
+      ...GENERATED_STRINGS.hi,
       joinTitle: 'डॉक्टर का कोड दर्ज करें',
       joinSubtitle: 'OPD पर्ची पर लिखा डॉक्टर कोड या टोकन नंबर डालें।',
       startVisit: 'विज़िट शुरू करें',
@@ -536,6 +546,8 @@ export function getPatientStrings(langCode = 'bn') {
   }
   // Default: Bengali (bn)
   return {
+    ...EN_STRINGS,
+    ...GENERATED_STRINGS.bn,
     joinTitle: 'ডাক্তারের কোড লিখুন',
     joinSubtitle: 'ওপিডি স্লিপে থাকা ডাক্তারের কোড (যেমন DR-DEMO1) অথবা টোকেন নম্বর দিন।',
     startVisit: 'ভিজিট শুরু করুন',

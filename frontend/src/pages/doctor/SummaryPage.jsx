@@ -22,7 +22,7 @@ export default function SummaryPage() {
   });
 
   const langMeta = getLanguageMeta(visit?.patient_language);
-  const speechLocale = resolveSpeechLocale(visit?.patient_language);
+  const speechLocale = resolveSpeechLocale(visit?.summary_language);
   const statusMeta = getVisitStatusMeta(visit?.status);
 
   return (

@@ -2,6 +2,8 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { KeyRound, ShieldAlert } from 'lucide-react';
 import { getHealth } from '../api/endpoints.js';
+import { useAuthStore } from '../store/useAuthStore.js';
+import { useUiLang } from '../store/useLangStore.js';
 
 /**
  * Persistent clinical safety disclaimer displayed on every screen,
@@ -9,6 +11,8 @@ import { getHealth } from '../api/endpoints.js';
  */
 export function SafetyBanner() {
   const { data: health } = useQuery({ queryKey: ['health'], queryFn: getHealth, staleTime: 60_000, retry: 1 });
+  const isDoctor = useAuthStore((s) => s.role) === 'doctor';
+  const { t } = useUiLang();
   const demoMode = health?.llmMode === 'mock';
 
   return (
@@ -20,7 +24,9 @@ export function SafetyBanner() {
       <div className="mx-auto flex max-w-6xl items-center gap-2 text-xs sm:text-sm font-medium leading-snug">
         <ShieldAlert className="h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
         <p>
-          Communication aid only — not medical advice. Always confirm medicines and urgent symptoms with your doctor.
+          {isDoctor
+            ? 'Communication aid only — not medical advice. Always confirm medicines and urgent symptoms with your doctor.'
+            : t.safetyNote}
         </p>
       </div>
       {demoMode ? (

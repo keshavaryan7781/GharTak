@@ -76,7 +76,7 @@ export function toApiPatientRegistration(f) {
   return {
     name: f.name,
     phone: String(f.phone || '').replace(/\D/g, ''),
-    pin: String(f.pin || '').trim(),
+    ...(f.google_credential ? { googleCredential: f.google_credential } : { pin: String(f.pin || '').trim() }),
     language: f.preferred_language,
     age: f.age ? Number(f.age) : null,
     sex: SEX_TO_API[f.sex] || null,
@@ -90,8 +90,7 @@ export function toApiPatientRegistration(f) {
 export function toApiDoctorRegistration(f) {
   return {
     name: f.name,
-    email: f.email,
-    password: f.password,
+    ...(f.google_credential ? { googleCredential: f.google_credential } : { email: f.email, password: f.password }),
     hospital: f.hospital,
     department: f.department,
     languages: f.languages_spoken,
@@ -379,6 +378,7 @@ export function toUiVisit(v, me) {
     created_at: v.createdAt,
     updated_at: v.updatedAt,
     patient_language: v.patientLanguage,
+    summary_language: v.intake?.language || v.patientLanguage,
     language_experimental: v.patientLanguageTier === 'experimental' || Boolean(lang.experimental),
     ...ctx,
     intake: {

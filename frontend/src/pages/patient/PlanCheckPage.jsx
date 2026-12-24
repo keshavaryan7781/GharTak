@@ -13,11 +13,10 @@ import {
 } from 'lucide-react';
 import { acceptPlan, recordPlanPlayed, submitQuickCheck } from '../../api/endpoints.js';
 import { useVisitPolling } from '../../hooks/useVisitPolling.js';
-import { useAuthStore } from '../../store/useAuthStore.js';
+import { useUiLang } from '../../store/useLangStore.js';
 import { useVisitUIStore } from '../../store/useVisitUIStore.js';
 import {
   canPatientViewPlan,
-  getPatientStrings,
   groupMedicinesByTimeOfDay,
   resolveSpeechLocale,
 } from '../../utils/clinicalLogic.js';
@@ -34,7 +33,6 @@ export default function PlanCheckPage() {
   const { id: visitId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const user = useAuthStore((s) => s.user);
   const setCurrentStep = useVisitUIStore((s) => s.setCurrentStep);
 
   const { data: visit, isLoading, isError, error, refetch } = useVisitPolling(visitId, {
@@ -77,9 +75,8 @@ export default function PlanCheckPage() {
     },
   });
 
-  const langCode = visit?.patient_language || user?.preferred_language || 'bn';
-  const speechLocale = resolveSpeechLocale(langCode);
-  const t = getPatientStrings(langCode);
+  const { langCode, t } = useUiLang();
+  const speechLocale = resolveSpeechLocale(visit?.patient_language || langCode); // the plan keeps the language the doctor approved
 
   const handleQuickCheckSubmit = (e) => {
     e.preventDefault();
@@ -103,7 +100,7 @@ export default function PlanCheckPage() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <SafetyBanner />
-        <AppHeader navLinks={[{ to: '/patient/join', label: 'My Visits' }]} />
+        <AppHeader navLinks={[{ to: '/patient/join', label: t.myVisits }]} />
         <main className="mx-auto w-full max-w-3xl px-4 py-8">
           <Card className="p-8 space-y-4">
             <div className="h-7 w-1/2 rounded bg-slate-100" />
@@ -118,7 +115,7 @@ export default function PlanCheckPage() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <SafetyBanner />
-        <AppHeader navLinks={[{ to: '/patient/join', label: 'My Visits' }]} />
+        <AppHeader navLinks={[{ to: '/patient/join', label: t.myVisits }]} />
         <main className="mx-auto w-full max-w-3xl px-4 py-8">
           <ErrorAlert error={error} onRetry={refetch} />
         </main>
@@ -131,7 +128,7 @@ export default function PlanCheckPage() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
         <SafetyBanner />
-        <AppHeader navLinks={[{ to: '/patient/join', label: 'My Visits' }]} />
+        <AppHeader navLinks={[{ to: '/patient/join', label: t.myVisits }]} />
         <main className="mx-auto w-full max-w-2xl px-4 py-10">
           <Card className="p-6 sm:p-8 space-y-5">
             <div className="flex items-start gap-3">
@@ -184,7 +181,7 @@ export default function PlanCheckPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <SafetyBanner />
-      <AppHeader navLinks={[{ to: '/patient/join', label: 'My Visits' }]} />
+      <AppHeader navLinks={[{ to: '/patient/join', label: t.myVisits }]} />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:py-10 space-y-8">
         {/* Section 1: Approved Care Plan Player */}
@@ -369,7 +366,7 @@ export default function PlanCheckPage() {
             </div>
             <SpeakButton
               id="quick-check-prompt"
-              lang={speechLocale}
+              lang={resolveSpeechLocale(langCode)}
               text={`${t.quickCheckTitle}। ${t.quickCheckSubtitle}`}
               playLabel={t.playAudio}
               stopLabel={t.stopAudio}

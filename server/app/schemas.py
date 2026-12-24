@@ -169,8 +169,9 @@ class Asha(Camel):
 
 class RegisterDoctor(Camel):
     name: str = Field(min_length=1)
-    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-    password: str = Field(min_length=8, max_length=72)  # bcrypt reads at most 72 bytes
+    google_credential: str | None = None  # from the Google button; replaces email and password
+    email: str | None = Field(None, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str | None = Field(None, min_length=8, max_length=72)  # bcrypt reads at most 72 bytes
     hospital: str = Field(min_length=1)
     department: str = Field(min_length=1)
     languages: list[str] = ["en"]
@@ -181,7 +182,8 @@ class RegisterDoctor(Camel):
 class RegisterPatient(Camel):
     name: str = Field(min_length=1)
     phone: str = Field(pattern=r"^\d{10}$")
-    pin: str = Field(pattern=r"^\d{4,6}$")
+    google_credential: str | None = None  # from the Google button; replaces the PIN
+    pin: str | None = Field(None, pattern=r"^\d{4,6}$")
     language: str
     age: int | None = Field(None, ge=0, le=120)
     sex: Sex | None = None
@@ -191,6 +193,15 @@ class RegisterPatient(Camel):
     asha: Asha | None = None
     caregiver_name: str | None = None
     consent: Literal[True]  # registration is refused unless the patient agreed
+
+
+class GoogleLogin(Camel):
+    role: Literal["doctor", "patient"]
+    credential: str = Field(min_length=1, max_length=5_000)
+
+
+class LanguageIn(Camel):
+    language: str
 
 
 class Login(Camel):

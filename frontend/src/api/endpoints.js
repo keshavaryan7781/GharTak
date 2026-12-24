@@ -39,8 +39,14 @@ export async function getLanguages() {
   return { languages: data.languages.map(toUiLanguage) };
 }
 
-export async function login(payload) {
-  return toUiSession(await apiRequest('/api/auth/login', { method: 'POST', body: toApiLogin(payload) }));
+const captcha = (token) => (token ? { 'X-Captcha-Token': token } : {});
+
+export async function login({ captchaToken, ...payload }) {
+  return toUiSession(await apiRequest('/api/auth/login', { method: 'POST', body: toApiLogin(payload), headers: captcha(captchaToken) }));
+}
+
+export async function googleLogin(payload) {
+  return toUiSession(await apiRequest('/api/auth/google', { method: 'POST', body: payload }));
 }
 
 export async function getMe() {
@@ -48,12 +54,16 @@ export async function getMe() {
   return { user: toUiUser(u), role: u.role };
 }
 
-export async function registerPatient(payload) {
-  return toUiSession(await apiRequest('/api/auth/register/patient', { method: 'POST', body: toApiPatientRegistration(payload) }));
+export async function changeLanguage(language) {
+  return toUiUser(await apiRequest('/api/me/language', { method: 'PATCH', body: { language } }));
 }
 
-export async function registerDoctor(payload) {
-  return toUiSession(await apiRequest('/api/auth/register/doctor', { method: 'POST', body: toApiDoctorRegistration(payload) }));
+export async function registerPatient({ captchaToken, ...payload }) {
+  return toUiSession(await apiRequest('/api/auth/register/patient', { method: 'POST', body: toApiPatientRegistration(payload), headers: captcha(captchaToken) }));
+}
+
+export async function registerDoctor({ captchaToken, ...payload }) {
+  return toUiSession(await apiRequest('/api/auth/register/doctor', { method: 'POST', body: toApiDoctorRegistration(payload), headers: captcha(captchaToken) }));
 }
 
 // ---------- Voice

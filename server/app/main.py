@@ -52,7 +52,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origin.split(","),
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-Captcha-Token"],
 )
 
 
@@ -87,7 +87,8 @@ async def on_crash(_: Request, e: Exception):
 @limiter.exempt
 async def health():
     # llmMode "mock" = no Gemini key: the screens show a "demo mode / key not set" notice
-    return {"ok": True, "llmMode": settings.ai_mode, "aiKeySet": bool(settings.gemini_api_key)}
+    return {"ok": True, "llmMode": settings.ai_mode, "aiKeySet": bool(settings.gemini_api_key),
+            "googleClientId": settings.google_client_id}  # public by design: the Google button needs it
 
 
 @app.get("/api/languages")

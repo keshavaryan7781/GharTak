@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore.js';
 import { useVisitUIStore } from '../store/useVisitUIStore.js';
+import { useUiLang } from '../store/useLangStore.js';
+import { LanguageButton } from './LanguageButton.jsx';
 
 /**
  * Clean 3-zone top bar: [Wordmark] — [Nav links] — [1 primary action]
@@ -14,6 +16,10 @@ export function AppHeader({ navLinks = [], rightSlot = null }) {
   const logout = useAuthStore((s) => s.logout);
   const resetVisitUI = useVisitUIStore((s) => s.resetVisitUI);
 
+  const { t: patientLabels } = useUiLang();
+  const isDoctor = role === 'doctor'; // doctor screens are in English
+  const signOutLabel = isDoctor ? 'Sign Out' : patientLabels.signOut;
+
   const homePath = role === 'doctor' ? '/doctor/queue' : role === 'patient' ? '/patient/join' : '/';
 
   const handleLogout = () => {
@@ -24,7 +30,7 @@ export function AppHeader({ navLinks = [], rightSlot = null }) {
 
   return (
     <header className="no-print border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Zone 1: Single-element brand wordmark */}
         <Link
           to={homePath}
@@ -52,6 +58,7 @@ export function AppHeader({ navLinks = [], rightSlot = null }) {
 
         {/* Zone 3: Single primary action or account sign-out */}
         <div className="flex items-center gap-3 shrink-0">
+          {isDoctor ? null : <LanguageButton />}
           {rightSlot ? (
             rightSlot
           ) : user ? (
@@ -61,14 +68,14 @@ export function AppHeader({ navLinks = [], rightSlot = null }) {
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Sign Out</span>
+              <span className="indic-text">{signOutLabel}</span>
             </button>
           ) : (
             <Link
               to="/register"
               className="inline-flex min-h-10 items-center rounded-lg bg-teal-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0"
             >
-              Register
+              {patientLabels.createAccount}
             </Link>
           )}
         </div>

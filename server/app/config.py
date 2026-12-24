@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     db_name: str = "ghartak"
     jwt_secret: str = Field("", validate_default=True)
     token_days: int = 30  # patients use the app at home for weeks
+    google_client_id: str = ""  # Sign in with Google (not a secret); empty = email/password sign-up for doctors
+    turnstile_secret: str = ""  # Cloudflare Turnstile secret key; empty = no human check at sign-in
     seed_demo: bool = False  # create the synthetic demo accounts at startup if they don't exist
 
     @field_validator("jwt_secret")

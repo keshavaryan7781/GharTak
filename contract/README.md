@@ -41,7 +41,9 @@ Recreate them any time with `python -m scripts.seed` (also deletes their old vis
 | `POST /api/auth/register/doctor` | new doctor | | | 03 |
 | `POST /api/auth/register/patient` | new patient / help desk | | | 04 |
 | `POST /api/auth/login` | both (max 5/min) | | | 05-07 |
+| `POST /api/auth/google` `{role, credential}` | both; 404 `NO_ACCOUNT` = continue on the sign-up form with the same `googleCredential` | | | - |
 | `GET /api/me` | logged in | | | 08-09 |
+| `PATCH /api/me/language` `{language}` | patient | | | - |
 | `POST /api/visits` `{doctorCode}` | patient | | `waiting` | 10-11 |
 | `GET /api/patient/visits` | patient | | | 12 |
 | `GET /api/doctor/queue` | doctor | | | 16 |
@@ -90,6 +92,11 @@ Example numbers refer to files in `examples/` (`NN_name.json`). Files ending in 
 | 403 | `FORBIDDEN` | Wrong role, or not your visit |
 | 404 | `NOT_FOUND`, `DOCTOR_CODE_NOT_FOUND` | No such visit / no doctor with that code |
 | 409 | `ALREADY_REGISTERED` | Phone or email already has an account |
+| 400 | `GOOGLE_REQUIRED` | New doctors must sign up with Google (when `googleClientId` in `/api/health` is set) |
+| 401 | `GOOGLE_REJECTED` | Google sign-in is forged, expired or unverified |
+| 404 | `NO_ACCOUNT` | No account for this Google user; `detail` = `{name, email, otherRole}` |
+| 403 / 503 | `CAPTCHA_FAILED` / `CAPTCHA_UNAVAILABLE` | Human check; send its token in the `X-Captcha-Token` header on register and login |
+| 503 | `GOOGLE_OFF` / `GOOGLE_UNAVAILABLE` | Google sign-in not set up / Google unreachable |
 | 409 | `INVALID_STATUS` | Step not possible now (out of order); refresh the visit |
 | 409 | `QUICK_CHECK_NEEDED` | Do the quick check first |
 | 413 | `BODY_TOO_LARGE` | Over 200 kb |

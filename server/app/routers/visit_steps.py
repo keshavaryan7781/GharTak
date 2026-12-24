@@ -25,6 +25,7 @@ async def tell_story(request: Request, body: StoryIn, visit: Visit = Depends(vis
     visit.intake.transcripts.append(body.transcript.strip())
     summary = await ai.summarize_story(visit.intake.transcripts, visit.patient_language, visit.doctor_language)
     visit.intake.summary = summary
+    visit.intake.language = visit.patient_language
     visit.intake.confirmed = False  # a changed story must be confirmed again
     visit.status = "waiting"
     if summary.status == "ok":

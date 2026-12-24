@@ -21,7 +21,8 @@ class Base(Document):
 class Doctor(Base):
     name: str
     email: Annotated[str, Indexed(unique=True)]
-    password_hash: str
+    password_hash: str | None = None  # None = signs in with Google
+    google_sub: Annotated[str | None, Indexed()] = None
     hospital: str
     department: str
     languages: list[str] = ["en"]
@@ -39,7 +40,8 @@ class Doctor(Base):
 class Patient(Base):
     name: str
     phone: Annotated[str, Indexed(unique=True)]
-    pin_hash: str
+    pin_hash: str | None = None  # None = signs in with Google
+    google_sub: Annotated[str | None, Indexed()] = None
     age: int | None = None
     sex: Sex | None = None
     home_district: str | None = None
@@ -65,6 +67,7 @@ class Intake(Camel):
     transcripts: list[str] = []
     summary: IntakeResult | None = None  # the doctor's English card (hidden from the patient)
     readback: str | None = None
+    language: str | None = None  # the patient's language when this summary was written (they may switch later)
     insufficient_message: str | None = None  # "please tell us more", in the patient's language
     confirmed: bool = False
 
