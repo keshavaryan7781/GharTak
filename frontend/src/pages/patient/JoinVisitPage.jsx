@@ -4,11 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { createVisit, getPatientVisits } from '../../api/endpoints.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
+import { useUiLang } from '../../store/useLangStore.js';
 import { useVisitUIStore } from '../../store/useVisitUIStore.js';
 import {
   VISIT_STATUS,
   canPatientViewPlan,
-  getPatientStrings,
   getVisitStatusMeta,
   resolveSpeechLocale,
 } from '../../utils/clinicalLogic.js';
@@ -38,9 +38,8 @@ export default function JoinVisitPage() {
   const setActiveVisitId = useVisitUIStore((s) => s.setActiveVisitId);
   const setCurrentStep = useVisitUIStore((s) => s.setCurrentStep);
 
-  const langCode = user?.preferred_language || 'bn';
+  const { langCode, t } = useUiLang();
   const speechLocale = resolveSpeechLocale(langCode);
-  const t = getPatientStrings(langCode);
 
   const [doctorCode, setDoctorCode] = useState('');
   const [tokenNumber, setTokenNumber] = useState('');
@@ -69,7 +68,7 @@ export default function JoinVisitPage() {
 
     const code = doctorCode.trim().toUpperCase();
     if (!code) {
-      setValidationError('Please enter your doctor code (for example, DR-DEMO1).');
+      setValidationError(t.errDoctorCode);
       return;
     }
 
@@ -84,7 +83,7 @@ export default function JoinVisitPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <SafetyBanner />
-      <AppHeader navLinks={[{ to: '/patient/join', label: 'Start Visit' }]} />
+      <AppHeader navLinks={[{ to: '/patient/join', label: t.startVisit }]} />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:py-10">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
@@ -93,7 +92,7 @@ export default function JoinVisitPage() {
             <Card className="p-6 sm:p-8 space-y-6">
               <div className="space-y-2">
                 <p className="text-sm font-medium text-slate-600">
-                  {user?.name ? `${user.name} · Patient Visit` : 'Patient Visit'}
+                  {user?.name}
                 </p>
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 indic-text">
                   {t.joinTitle}
@@ -131,7 +130,7 @@ export default function JoinVisitPage() {
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div>
                   <Label htmlFor="doctor-code-input" className="text-base">
-                    Doctor OPD Code
+                    {t.doctorCodeLabel}
                   </Label>
                   <Input
                     id="doctor-code-input"
@@ -145,7 +144,7 @@ export default function JoinVisitPage() {
 
                 <div>
                   <Label htmlFor="token-number-input" className="text-base">
-                    OPD Token Number (Optional)
+                    {t.tokenLabel}
                   </Label>
                   <Input
                     id="token-number-input"
@@ -154,7 +153,7 @@ export default function JoinVisitPage() {
                     inputMode="numeric"
                     value={tokenNumber}
                     onChange={(e) => setTokenNumber(e.target.value)}
-                    placeholder="Auto-assigned if blank"
+                    placeholder=""
                     className="min-h-12 font-mono text-lg"
                   />
                 </div>
@@ -166,7 +165,7 @@ export default function JoinVisitPage() {
                   disabled={startVisitMutation.isPending}
                 >
                   <span className="indic-text">
-                    {startVisitMutation.isPending ? 'Starting...' : `${t.startVisit} / Start Visit`}
+                    {startVisitMutation.isPending ? 'Starting...' : t.startVisit}
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                 </Button>
@@ -176,7 +175,7 @@ export default function JoinVisitPage() {
 
           {/* Existing / Recent Visits */}
           <section className="lg:col-span-5 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">Your Recent Visits</h2>
+            <h2 className="text-lg font-bold text-slate-900">{t.recentVisits}</h2>
 
             {loadingVisits ? (
               <Card className="p-6 space-y-3">
@@ -185,7 +184,7 @@ export default function JoinVisitPage() {
               </Card>
             ) : visits.length === 0 ? (
               <Card className="p-6 text-base text-slate-600 leading-relaxed">
-                No previous visits yet. Enter your doctor&apos;s OPD code to start your consultation.
+                {t.noVisits}
               </Card>
             ) : (
               <div className="space-y-3">

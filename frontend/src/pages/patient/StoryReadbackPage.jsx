@@ -4,9 +4,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
 import { confirmStory, submitIntake } from '../../api/endpoints.js';
 import { useVisitPolling } from '../../hooks/useVisitPolling.js';
-import { useAuthStore } from '../../store/useAuthStore.js';
+import { useUiLang } from '../../store/useLangStore.js';
 import { useVisitUIStore } from '../../store/useVisitUIStore.js';
-import { getPatientStrings, resolveSpeechLocale } from '../../utils/clinicalLogic.js';
+import { resolveSpeechLocale } from '../../utils/clinicalLogic.js';
 import { SafetyBanner } from '../../components/SafetyBanner.jsx';
 import { AppHeader } from '../../components/AppHeader.jsx';
 import { AiDraftBadge } from '../../components/AiDraftBadge.jsx';
@@ -19,14 +19,12 @@ export default function StoryReadbackPage() {
   const { id: visitId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const user = useAuthStore((s) => s.user);
   const setCurrentStep = useVisitUIStore((s) => s.setCurrentStep);
 
   const { data: visit, isLoading, isError, error, refetch } = useVisitPolling(visitId, { poll: false });
 
-  const langCode = visit?.patient_language || user?.preferred_language || 'bn';
+  const { langCode, t } = useUiLang();
   const speechLocale = resolveSpeechLocale(langCode);
-  const t = getPatientStrings(langCode);
 
   const [rawText, setRawText] = useState('');
   const [step, setStep] = useState(1); // 1 = Tell Problem, 2 = Read-Back Confirmation
@@ -68,12 +66,13 @@ export default function StoryReadbackPage() {
     intakeMutation.reset();
 
     if (!rawText.trim()) {
-      setLocalError('Please speak or type your symptoms before continuing.');
+      setLocalError(t.errStory);
       return;
     }
     intakeMutation.mutate({ raw_text: rawText.trim(), language: langCode });
   };
 
+  // Empty after the patient switches language: the story is shown again so the read-back is made in the new one.
   const readbackText = visit?.intake?.readback_native || '';
 
   return (
@@ -81,7 +80,7 @@ export default function StoryReadbackPage() {
       <SafetyBanner />
       <AppHeader
         navLinks={[
-          { to: '/patient/join', label: 'My Visits' },
+          { to: '/patient/join', label: t.myVisits },
         ]}
       />
 
@@ -109,7 +108,7 @@ export default function StoryReadbackPage() {
               </span>
             </div>
 
-            {step === 1 ? (
+            {step === 1 || !readbackText ? (
               <form onSubmit={handlePrepareReadback} className="space-y-5">
                 <div className="space-y-1.5">
                   <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 indic-text">

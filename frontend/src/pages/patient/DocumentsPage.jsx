@@ -4,10 +4,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Printer, RefreshCw } from 'lucide-react';
 import { generateDocuments } from '../../api/endpoints.js';
 import { useVisitPolling } from '../../hooks/useVisitPolling.js';
-import { useAuthStore } from '../../store/useAuthStore.js';
+import { useUiLang } from '../../store/useLangStore.js';
 import { useVisitUIStore } from '../../store/useVisitUIStore.js';
 import {
-  getPatientStrings,
   groupMedicinesByTimeOfDay,
   resolveSpeechLocale,
 } from '../../utils/clinicalLogic.js';
@@ -21,7 +20,6 @@ import { Button, Card } from '../../components/ui/primitives.jsx';
 export default function DocumentsPage() {
   const { id: visitId } = useParams();
   const queryClient = useQueryClient();
-  const user = useAuthStore((s) => s.user);
   const setCurrentStep = useVisitUIStore((s) => s.setCurrentStep);
 
   const { data: visit, isLoading, isError, error, refetch } = useVisitPolling(visitId, {
@@ -47,9 +45,8 @@ export default function DocumentsPage() {
     }
   }, [visit, docsMutation]);
 
-  const langCode = visit?.patient_language || user?.preferred_language || 'bn';
-  const speechLocale = resolveSpeechLocale(langCode);
-  const t = getPatientStrings(langCode);
+  const { langCode, t } = useUiLang();
+  const speechLocale = resolveSpeechLocale(visit?.patient_language || langCode); // the plan keeps the language the doctor approved
 
   const docs = docsMutation.data?.documents || visit?.documents;
 
@@ -61,7 +58,7 @@ export default function DocumentsPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <SafetyBanner />
       <AppHeader
-        navLinks={[{ to: '/patient/join', label: 'My Visits' }]}
+        navLinks={[{ to: '/patient/join', label: t.myVisits }]}
       />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:py-10 space-y-6">

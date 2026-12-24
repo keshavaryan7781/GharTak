@@ -74,10 +74,30 @@
       "title": "Phone",
       "type": "string"
     },
+    "googleCredential": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Googlecredential"
+    },
     "pin": {
-      "pattern": "^\\d{4,6}$",
-      "title": "Pin",
-      "type": "string"
+      "anyOf": [
+        {
+          "pattern": "^\\d{4,6}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pin"
     },
     "language": {
       "title": "Language",
@@ -181,7 +201,6 @@
   "required": [
     "name",
     "phone",
-    "pin",
     "language",
     "consent"
   ],

@@ -191,6 +191,18 @@
           "default": null,
           "title": "Readback"
         },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
         "insufficientMessage": {
           "anyOf": [
             {
@@ -1002,6 +1014,7 @@
         "transcripts": [],
         "summary": null,
         "readback": null,
+        "language": null,
         "insufficientMessage": null,
         "confirmed": false
       }

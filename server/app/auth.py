@@ -48,7 +48,7 @@ async def current_user(cred: HTTPAuthorizationCredentials | None = Depends(beare
 
 # ---------- what the client may see about a user (never the hashes)
 def public(user: Doctor | Patient) -> dict:
-    data = user.model_dump(mode="json", by_alias=True, exclude={"password_hash", "pin_hash"})
+    data = user.model_dump(mode="json", by_alias=True, exclude={"password_hash", "pin_hash", "google_sub"})
     data["id"] = data.pop("_id")
     data["role"] = "doctor" if isinstance(user, Doctor) else "patient"
     return data

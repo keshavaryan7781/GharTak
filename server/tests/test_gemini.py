@@ -2,6 +2,7 @@
 import asyncio
 from types import SimpleNamespace
 
+import httpx2
 import pytest
 
 from google.genai import errors
@@ -91,3 +92,11 @@ def test_slow_model_falls_back_within_the_deadline(monkeypatch):
     # the first model gets only 0.2 s, so it is abandoned; the last model gets all the time left and answers
     assert run(fake, monkeypatch, models="slow-model,next-model", deadline=2.5).summary_patient_lang == "ok"
     assert fake.models == ["slow-model", "next-model"]
+
+
+def test_dropped_connection_falls_back_then_is_a_503(monkeypatch):
+    fake = FakeGemini(httpx2.ReadError("dropped"), '{"summaryPatientLang": "ok"}')
+    assert run(fake, monkeypatch, models="first-model,second-model").summary_patient_lang == "ok"
+    with pytest.raises(ApiError) as e:
+        run(FakeGemini(httpx2.ConnectError("offline")), monkeypatch)
+    assert e.value.status == 503

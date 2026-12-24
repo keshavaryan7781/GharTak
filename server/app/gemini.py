@@ -11,6 +11,7 @@ import asyncio
 import logging
 from typing import Literal, TypeVar
 
+import httpx2
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
@@ -66,6 +67,13 @@ async def generate(prompt: str, model_cls: type[T], tier: Literal["fast", "stron
         except asyncio.TimeoutError:
             log.warning("gemini %s: too slow", model)
             last_failure = "slow"
+            if is_last:
+                break
+            i += 1
+            continue
+        except httpx2.TransportError as e:  # the connection dropped (httpx2 is what google-genai uses)
+            log.warning("gemini %s: %s", model, type(e).__name__)
+            last_failure = "busy"
             if is_last:
                 break
             i += 1

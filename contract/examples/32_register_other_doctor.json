@@ -16,7 +16,7 @@
     "body": {
       "token": "<token>",
       "user": {
-        "createdAt": "2026-11-30T14:10:03.534755Z",
+        "createdAt": "2026-12-23T14:24:44.315948Z",
         "name": "Dr. Other (synthetic)",
         "email": "other@demo.test",
         "hospital": "Demo Medical College",
@@ -25,7 +25,7 @@
           "en"
         ],
         "preferredLanguage": "en",
-        "doctorCode": "DR-QWY8",
+        "doctorCode": "DR-6BVV",
         "registrationNumber": null,
         "id": "<id-4>",
         "role": "doctor"

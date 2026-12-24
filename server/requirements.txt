@@ -9,3 +9,5 @@ httpx==0.29.0
 beanie==2.2.0
 pyjwt==2.15.1
 bcrypt==5.0.0
+google-auth==2.63.7
+requests==2.34.2

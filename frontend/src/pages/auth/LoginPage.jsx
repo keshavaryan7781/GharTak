@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowRight, Stethoscope, UserRound } from 'lucide-react';
-import { getLanguages, getMe, login } from '../../api/endpoints.js';
+import { changeLanguage, getMe, googleLogin, login } from '../../api/endpoints.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
+import { useLangStore, useUiLang } from '../../store/useLangStore.js';
 import { SafetyBanner } from '../../components/SafetyBanner.jsx';
+import { GoogleButton, OrLine, useGoogleClientId } from '../../components/GoogleButton.jsx';
+import { HumanCheck, humanCheckOn } from '../../components/HumanCheck.jsx';
 import { AppHeader } from '../../components/AppHeader.jsx';
 import { ErrorAlert } from '../../components/ErrorAlert.jsx';
 import { Button, Card, Input, Label } from '../../components/ui/primitives.jsx';
@@ -24,12 +27,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldError, setFieldError] = useState('');
-
-  const { data: langData } = useQuery({
-    queryKey: ['languages'],
-    queryFn: getLanguages,
-    staleTime: 1000 * 60 * 10,
-  });
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [checkNo, setCheckNo] = useState(0); // a human-check token works once; a new number asks for a new one
+  const { langCode, t } = useUiLang();
 
   const { data: meData, isError: meError } = useQuery({
     queryKey: ['me', token],
@@ -56,15 +56,33 @@ export default function LoginPage() {
     }
   }, [meData, roleStored, setUser, navigate]);
 
+  const googleOn = Boolean(useGoogleClientId());
+  const enter = async (data) => {
+    setAuth({ token: data.token, role: data.role, user: data.user });
+    const chosen = useLangStore.getState().lang;
+    if (data.role === 'patient' && chosen && chosen !== data.user.preferred_language) {
+      // The language picked on this screen wins. If saving fails the screens still use it.
+      await changeLanguage(chosen).then(setUser).catch(() => {});
+    }
+    if (data.role === 'doctor') {
+      navigate('/doctor/queue');
+    } else {
+      navigate('/patient/join');
+    }
+  };
+
   const loginMutation = useMutation({
     mutationFn: login,
-    onSuccess: (data) => {
-      setAuth({ token: data.token, role: data.role, user: data.user });
-      if (data.role === 'doctor') {
-        navigate('/doctor/queue');
-      } else {
-        navigate('/patient/join');
-      }
+    onError: () => setCheckNo((n) => n + 1),
+    onSuccess: enter,
+  });
+
+  const googleMutation = useMutation({
+    mutationFn: googleLogin,
+    onSuccess: enter,
+    onError: (err, { credential }) => {
+      // New person: carry on to the sign-up form, already signed in to Google.
+      if (err.code === 'NO_ACCOUNT') navigate('/register', { state: { role, google: { credential, ...err.detail } } });
     },
   });
 
@@ -72,18 +90,22 @@ export default function LoginPage() {
     e.preventDefault();
     setFieldError('');
     loginMutation.reset();
+    if (humanCheckOn && !captchaToken) {
+      setFieldError(t.errHuman);
+      return;
+    }
 
     if (role === 'patient') {
       const cleanPhone = phone.replace(/\D/g, '');
       if (cleanPhone.length < 10) {
-        setFieldError('Please enter your 10-digit mobile number.');
+        setFieldError(t.errPhone);
         return;
       }
       if (!/^\d{4,6}$/.test(pin.trim())) {
-        setFieldError('Please enter your 4 to 6 digit numeric PIN.');
+        setFieldError(t.errPin);
         return;
       }
-      loginMutation.mutate({ role: 'patient', phone: cleanPhone, pin: pin.trim() });
+      loginMutation.mutate({ role: 'patient', phone: cleanPhone, pin: pin.trim(), captchaToken });
     } else {
       if (!email.trim() || !email.includes('@')) {
         setFieldError('Please enter your doctor email address.');
@@ -93,7 +115,7 @@ export default function LoginPage() {
         setFieldError('Please enter your password.');
         return;
       }
-      loginMutation.mutate({ role: 'doctor', email: email.trim(), password });
+      loginMutation.mutate({ role: 'doctor', email: email.trim(), password, captchaToken });
     }
   };
 
@@ -109,60 +131,44 @@ export default function LoginPage() {
     }
   };
 
-  const languages = langData?.languages || [];
-
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <SafetyBanner />
       <AppHeader
         navLinks={[
-          { to: '/', label: 'Sign In' },
-          { to: '/register', label: 'Create Account' },
+          { to: '/', label: t.signIn },
+          { to: '/register', label: t.createAccount },
         ]}
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 lg:py-12">
+      <main lang={langCode} className="indic-text mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 lg:py-12">
         <div className="grid w-full grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Clinical context panel */}
           <section className="lg:col-span-6 space-y-6 pt-2">
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-teal-800">
-                Outpatient Care Communication
-              </p>
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl leading-tight">
-                Clear visits from waiting room to home care.
+                {t.heroTitle}
               </h1>
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                Patients describe symptoms in their own language before entering the clinic. Doctors review a structured summary, verify every medicine dose, and send spoken and printable home instructions.
+                {t.heroBody}
               </p>
             </div>
 
             <div className="border-t border-slate-200 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">For Patients</h2>
+                <h2 className="text-sm font-bold text-slate-900">{t.forPatients}</h2>
                 <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                  Join with your doctor&apos;s OPD code, speak your symptoms, listen back to confirm, and take home clear medicine schedules.
+                  {t.forPatientsBody}
                 </p>
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-900">For Doctors</h2>
+                <h2 className="text-sm font-bold text-slate-900">{t.forDoctors}</h2>
                 <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                  Scan token-ordered pre-visit summaries in 30 seconds, verify back-translations before approval, and track patient understanding.
+                  {t.forDoctorsBody}
                 </p>
               </div>
             </div>
 
-            {languages.length > 0 ? (
-              <div className="border-t border-slate-200 pt-4 text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-semibold text-slate-800">Supported languages:</span>
-                {languages.map((lang, idx) => (
-                  <React.Fragment key={lang.code}>
-                    <span className="indic-text">{lang.nativeName}</span>
-                    {idx < languages.length - 1 ? <span aria-hidden="true">·</span> : null}
-                  </React.Fragment>
-                ))}
-              </div>
-            ) : null}
           </section>
 
           {/* Role & Login Form Card */}
@@ -170,9 +176,9 @@ export default function LoginPage() {
             <Card className="p-6 sm:p-8">
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">Sign in to GharTak</h2>
+                  <h2 className="text-xl font-bold text-slate-900">{t.signInTitle}</h2>
                   <p className="mt-1 text-sm text-slate-600">
-                    Choose your role to continue.
+                    {t.chooseRole}
                   </p>
                 </div>
 
@@ -199,7 +205,7 @@ export default function LoginPage() {
                     )}
                   >
                     <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Patient</span>
+                    <span>{t.patient}</span>
                   </button>
                   <button
                     type="button"
@@ -218,7 +224,7 @@ export default function LoginPage() {
                     )}
                   >
                     <Stethoscope className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Doctor</span>
+                    <span>{t.doctor}</span>
                   </button>
                 </div>
 
@@ -232,12 +238,20 @@ export default function LoginPage() {
                 ) : null}
 
                 {loginMutation.isError ? <ErrorAlert error={loginMutation.error} /> : null}
+                {googleMutation.isError && googleMutation.error.code !== 'NO_ACCOUNT' ? <ErrorAlert error={googleMutation.error} /> : null}
+
+                {googleOn ? (
+                  <>
+                    <GoogleButton onCredential={(credential) => googleMutation.mutate({ role, credential })} />
+                    <OrLine />
+                  </>
+                ) : null}
 
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                   {role === 'patient' ? (
                     <>
                       <div>
-                        <Label htmlFor="login-phone">Mobile Number</Label>
+                        <Label htmlFor="login-phone">{t.mobileNumber}</Label>
                         <Input
                           id="login-phone"
                           type="tel"
@@ -250,14 +264,14 @@ export default function LoginPage() {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="login-pin">4-Digit PIN</Label>
+                        <Label htmlFor="login-pin">{t.pin}</Label>
                         <Input
                           id="login-pin"
                           type="password"
                           inputMode="numeric"
                           maxLength={6}
                           autoComplete="current-password"
-                          placeholder="Enter PIN"
+                          placeholder="••••"
                           value={pin}
                           onChange={(e) => setPin(e.target.value)}
                           className="font-mono text-lg"
@@ -291,13 +305,15 @@ export default function LoginPage() {
                     </>
                   )}
 
+                  <HumanCheck key={checkNo} onToken={setCaptchaToken} />
+
                   <Button
                     type="submit"
                     size="patient"
                     className="w-full"
                     disabled={loginMutation.isPending}
                   >
-                    <span>{loginMutation.isPending ? 'Signing in...' : role === 'patient' ? 'Sign In as Patient' : 'Sign In as Doctor'}</span>
+                    <span>{loginMutation.isPending ? t.signingIn : t.signIn}</span>
                     <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                   </Button>
                 </form>
@@ -308,13 +324,13 @@ export default function LoginPage() {
                     onClick={fillSampleCredentials}
                     className="font-medium text-teal-800 hover:underline underline-offset-4 cursor-pointer"
                   >
-                    {role === 'patient' ? 'Fill sample patient login' : 'Fill sample doctor login'}
+                    {t.fillSample}
                   </button>
                   <Link
                     to="/register"
                     className="font-semibold text-slate-800 hover:text-teal-800 hover:underline underline-offset-4"
                   >
-                    New user? Register
+                    {t.newUser}
                   </Link>
                 </div>
               </div>

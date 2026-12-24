@@ -5,16 +5,44 @@
       "title": "Name",
       "type": "string"
     },
+    "googleCredential": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Googlecredential"
+    },
     "email": {
-      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
-      "title": "Email",
-      "type": "string"
+      "anyOf": [
+        {
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Email"
     },
     "password": {
-      "maxLength": 72,
-      "minLength": 8,
-      "title": "Password",
-      "type": "string"
+      "anyOf": [
+        {
+          "maxLength": 72,
+          "minLength": 8,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Password"
     },
     "hospital": {
       "minLength": 1,
@@ -56,8 +84,6 @@
   },
   "required": [
     "name",
-    "email",
-    "password",
     "hospital",
     "department"
   ],

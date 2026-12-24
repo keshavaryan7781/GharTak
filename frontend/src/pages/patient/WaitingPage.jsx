@@ -2,12 +2,11 @@ import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Clock, RefreshCw } from 'lucide-react';
 import { useVisitPolling } from '../../hooks/useVisitPolling.js';
-import { useAuthStore } from '../../store/useAuthStore.js';
+import { useUiLang } from '../../store/useLangStore.js';
 import { useVisitUIStore } from '../../store/useVisitUIStore.js';
 import {
   VISIT_STATUS,
   canPatientViewPlan,
-  getPatientStrings,
   getVisitStatusMeta,
   resolveSpeechLocale,
 } from '../../utils/clinicalLogic.js';
@@ -20,7 +19,6 @@ import { Button, Card } from '../../components/ui/primitives.jsx';
 export default function WaitingPage() {
   const { id: visitId } = useParams();
   const navigate = useNavigate();
-  const user = useAuthStore((s) => s.user);
   const setCurrentStep = useVisitUIStore((s) => s.setCurrentStep);
 
   const { data: visit, isLoading, isError, error, refetch, isFetching } = useVisitPolling(visitId, {
@@ -42,15 +40,14 @@ export default function WaitingPage() {
     }
   }, [visit, visitId, navigate]);
 
-  const langCode = visit?.patient_language || user?.preferred_language || 'bn';
+  const { langCode, t } = useUiLang();
   const speechLocale = resolveSpeechLocale(langCode);
-  const t = getPatientStrings(langCode);
   const statusMeta = getVisitStatusMeta(visit?.status);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <SafetyBanner />
-      <AppHeader navLinks={[{ to: '/patient/join', label: 'My Visits' }]} />
+      <AppHeader navLinks={[{ to: '/patient/join', label: t.myVisits }]} />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-8 sm:px-6">
         {isLoading ? (
