@@ -80,10 +80,29 @@ def test_busy_model_falls_back_to_the_next(monkeypatch):
     assert fake.models == ["first-model", "second-model"]
 
 
-def test_all_models_busy_is_a_503(monkeypatch):
+def test_all_models_busy_until_the_deadline_is_a_503(monkeypatch):
+    monkeypatch.setattr(gemini, "ROUND_PAUSE_S", 0.3)
     with pytest.raises(ApiError) as e:
-        run(FakeGemini(busy(), busy()), monkeypatch, models="first-model,second-model")
+        run(FakeGemini(*[busy() for _ in range(20)]), monkeypatch, models="first-model,second-model", deadline=2.5)
     assert (e.value.status, e.value.code) == (503, "AI_UNAVAILABLE")
+
+
+def test_all_models_busy_for_a_moment_is_tried_again(monkeypatch):
+    monkeypatch.setattr(gemini, "ROUND_PAUSE_S", 0.01)
+    fake = FakeGemini(busy(), busy(), '{"summaryPatientLang": "ok"}')
+    assert run(fake, monkeypatch, models="first-model,second-model").summary_patient_lang == "ok"
+    assert fake.models == ["first-model", "second-model", "first-model"]
+
+
+def test_model_out_of_quota_is_not_asked_again(monkeypatch):
+    monkeypatch.setattr(gemini, "ROUND_PAUSE_S", 0.01)
+    no_quota = errors.ClientError(429, {"error": {"code": 429, "message": "quota", "status": "RESOURCE_EXHAUSTED"}})
+    fake = FakeGemini(no_quota, busy(), '{"summaryPatientLang": "ok"}')
+    assert run(fake, monkeypatch, models="first-model,second-model").summary_patient_lang == "ok"
+    assert fake.models == ["first-model", "second-model", "second-model"]
+    with pytest.raises(ApiError) as e:  # nothing left to ask: fail at once instead of making the patient wait
+        run(FakeGemini(no_quota, no_quota), monkeypatch, models="first-model,second-model")
+    assert e.value.status == 503
 
 
 def test_slow_model_falls_back_within_the_deadline(monkeypatch):
@@ -98,5 +117,5 @@ def test_dropped_connection_falls_back_then_is_a_503(monkeypatch):
     fake = FakeGemini(httpx2.ReadError("dropped"), '{"summaryPatientLang": "ok"}')
     assert run(fake, monkeypatch, models="first-model,second-model").summary_patient_lang == "ok"
     with pytest.raises(ApiError) as e:
-        run(FakeGemini(httpx2.ConnectError("offline")), monkeypatch)
+        run(FakeGemini(httpx2.ConnectError("offline")), monkeypatch, deadline=2.1)
     assert e.value.status == 503

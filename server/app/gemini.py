@@ -3,7 +3,7 @@
 generate(prompt, Model, tier) -> a validated Model, or an ApiError. Never returns unchecked AI output:
   JSON mode -> Pydantic validation -> on failure ONE retry with the problems listed -> else 502.
 Each tier is a list of models (GEMINI_MODEL_FAST / GEMINI_MODEL_STRONG, comma-separated). If a model is
-overloaded or too slow, the next one is tried within the same deadline. The safety checks after this
+overloaded or too slow, the next one is tried; after the last one, the list starts again until the deadline. The safety checks after this
 (safety.py) are code, so they apply whichever model answered.
 Patient text is never logged.
 """
@@ -22,6 +22,7 @@ from app.errors import ApiError
 T = TypeVar("T", bound=BaseModel)
 DEADLINE_S = 27  # per AI call; a step makes at most 3 calls and the browser waits 90 s
 PER_MODEL_S = 12  # how long to wait for one model before moving to the next one in the list
+ROUND_PAUSE_S = 1.5  # all models busy: overloads often pass within seconds, so wait a little and start the list again
 BUSY = {429, 500, 502, 503, 504}  # Gemini is overloaded, out of quota or failing: try the next model
 log = logging.getLogger("ghartak.ai")
 _client = None
@@ -75,13 +76,20 @@ async def generate(prompt: str, model_cls: type[T], tier: Literal["fast", "stron
             log.warning("gemini %s: %s", model, type(e).__name__)
             last_failure = "busy"
             if is_last:
-                break
-            i += 1
+                await asyncio.sleep(ROUND_PAUSE_S)
+            i = (i + 1) % len(models)
             continue
         except errors.APIError as e:
             log.warning("gemini %s: HTTP %s", model, e.code)
-            if e.code in BUSY and not is_last:
-                i += 1
+            last_failure = "busy"
+            if e.code == 429 and len(models) > 1:  # out of quota: asking this model again now is useless
+                models.pop(i)
+                i %= len(models)
+                continue
+            if e.code in BUSY - {429}:
+                if is_last:
+                    await asyncio.sleep(ROUND_PAUSE_S)
+                i = (i + 1) % len(models)
                 continue
             raise ApiError(503, "AI_UNAVAILABLE", f"The AI service is busy or failing ({e.code}). Please try again in a minute.")
 

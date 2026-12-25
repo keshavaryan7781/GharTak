@@ -117,8 +117,12 @@ export async function acceptPlan(visitId) {
   return step(visitId, 'accept', { method: 'POST' });
 }
 
+const makingDocuments = new Map(); // visitId -> request in progress, so opening the page twice asks the AI once
 export async function generateDocuments(visitId) {
-  const result = await step(visitId, 'documents', { method: 'POST' });
+  if (!makingDocuments.has(visitId)) {
+    makingDocuments.set(visitId, step(visitId, 'documents', { method: 'POST' }).finally(() => makingDocuments.delete(visitId)));
+  }
+  const result = await makingDocuments.get(visitId);
   return { documents: result.visit.documents, visit: result.visit };
 }
 
