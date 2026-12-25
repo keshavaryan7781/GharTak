@@ -11,7 +11,8 @@
       "ok": true,
       "llmMode": "mock",
       "aiKeySet": true,
-      "googleClientId": ""
+      "googleClientId": "",
+      "voiceLanguages": []
     }
   }
 }

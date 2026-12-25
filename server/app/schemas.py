@@ -221,6 +221,7 @@ class StoryIn(Camel):
 
 class SpeakIn(Camel):
     text: str = Field(min_length=1, max_length=2_000)
+    lang: str = Field("", max_length=10)  # "bn" or "bn-IN": picks the Azure voice
 
 
 class DictationIn(Camel):

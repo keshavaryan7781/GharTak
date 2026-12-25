@@ -178,6 +178,51 @@ export function resolveSpeechLocale(langCode) {
   return found ? found.locale : 'en-IN';
 }
 
+// Letters -> languages written with them. The first one is used when the given language can't be right.
+const SCRIPTS = [
+  [/[\u0900-\u097F]/, ['hi', 'mr', 'ne', 'kok', 'mai', 'doi', 'brx', 'sa', 'sd', 'ks']],
+  [/[\u0980-\u09FF]/, ['bn', 'as', 'mni']],
+  [/[\u0A00-\u0A7F]/, ['pa']],
+  [/[\u0A80-\u0AFF]/, ['gu']],
+  [/[\u0B00-\u0B7F]/, ['or']],
+  [/[\u0B80-\u0BFF]/, ['ta']],
+  [/[\u0C00-\u0C7F]/, ['te']],
+  [/[\u0C80-\u0CFF]/, ['kn']],
+  [/[\u0D00-\u0D7F]/, ['ml']],
+  [/[\u0600-\u06FF]/, ['ur', 'sd', 'ks']],
+  [/[\u1C50-\u1C7F]/, ['sat']],
+  [/[\uABC0-\uABFF]/, ['mni']],
+];
+
+/**
+ * The voice that can read this text. A patient whose app is in English may speak Hindi; an English voice
+ * skips Hindi letters and says only "question mark", so the letters win over the visit's language.
+ */
+export function speechLocaleForText(text, langCode) {
+  const lang = String(langCode || '').toLowerCase().split('-')[0];
+  const found = SCRIPTS.filter(([letters]) => letters.test(text));
+  if (!found.length || found.some(([, langs]) => langs.includes(lang))) return resolveSpeechLocale(langCode);
+  return resolveSpeechLocale(found[0][1][0]);
+}
+
+/** Cuts text into short pieces for speaking, at sentence ends, then commas, then spaces. Nothing is dropped. */
+export function splitForSpeech(text, max = 120) {
+  const pieces = [];
+  let rest = String(text || '').trim();
+  while (rest.length > max) {
+    const head = rest.slice(0, max);
+    // a mark counts only before a space, so "2.5 mg" is never cut
+    const cut = [/[।.?!؟۔|](?=\s)/g, /[,;:،](?=\s)/g, /\s/g]
+      .map((marks) => [...head.matchAll(marks)].pop()?.index)
+      .find((at) => at > 0);
+    const end = cut === undefined ? max : cut + 1;
+    pieces.push(rest.slice(0, end).trim());
+    rest = rest.slice(end).trim();
+  }
+  if (rest) pieces.push(rest);
+  return pieces;
+}
+
 export function getLanguageMeta(langCode) {
   const normalized = String(langCode || 'bn').toLowerCase().split('-')[0];
   return SUPPORTED_LANGUAGES.find((l) => l.code === normalized) || SUPPORTED_LANGUAGES[0];

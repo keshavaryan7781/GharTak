@@ -1,4 +1,4 @@
-"""Voice for every screen: the mic button (listen) and the Play button's backup voice (speak)."""
+"""Voice for every screen: the mic button (listen) and the Play button's voice (speak)."""
 from fastapi import APIRouter, Depends, Request, Response
 
 from app import voice
@@ -30,4 +30,5 @@ async def listen(request: Request):
 @router.post("/speak")
 @limiter.limit("20/minute")
 async def speak(request: Request, body: SpeakIn):
-    return Response(await voice.speak(body.text.strip()), media_type="audio/wav")
+    audio = await voice.speak(body.text.strip(), body.lang)
+    return Response(audio, media_type="audio/wav" if audio[:4] == b"RIFF" else "audio/mpeg")

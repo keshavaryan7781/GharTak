@@ -71,8 +71,8 @@ export async function listen(recording) {
   return (await apiRequest('/api/voice/listen', { method: 'POST', body: recording })).text;
 }
 
-export function speak(text) {
-  return apiRequest('/api/voice/speak', { method: 'POST', body: { text } }); // a WAV blob
+export function speak(text, lang) {
+  return apiRequest('/api/voice/speak', { method: 'POST', body: { text, lang } }); // an audio blob
 }
 
 // ---------- Patient visit flow

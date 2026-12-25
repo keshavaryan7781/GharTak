@@ -5,6 +5,8 @@ import {
   canPatientViewPlan,
   mapApiError,
   resolveSpeechLocale,
+  speechLocaleForText,
+  splitForSpeech,
   findUnclearPlanFields,
   detectPlanMismatch,
   groupMedicinesByTimeOfDay,
@@ -168,4 +170,22 @@ test('validateRegistration enforces required patient consent and doctor fields',
   assert.ok(doctorErrors.password);
   assert.ok(doctorErrors.hospital);
   assert.ok(doctorErrors.languages_spoken);
+});
+
+test('speechLocaleForText never gives Indian letters to an English voice', () => {
+  assert.equal(speechLocaleForText('क्या आपको चक्कर आता है?', 'en'), 'hi-IN');
+  assert.equal(speechLocaleForText('কি হয়েছে?', 'en'), 'bn-IN');
+  assert.equal(speechLocaleForText('काय झाले?', 'mr'), 'mr-IN');
+  assert.equal(speechLocaleForText('Pantoprazole रोज़ सुबह', 'hi'), 'hi-IN');
+  assert.equal(speechLocaleForText('How are you?', 'en'), 'en-IN');
+});
+
+test('splitForSpeech keeps every word and never cuts a dose', () => {
+  const plan = 'पैंटोप्राज़ोल 40 mg, सुबह खाने से पहले एक गोली, चौदह दिन। '.repeat(3) + 'Take 2.5 mg at night after food for three days. '.repeat(4);
+  const pieces = splitForSpeech(plan);
+  assert.equal(pieces.join(' ').replace(/\s+/g, ' '), plan.trim().replace(/\s+/g, ' '));
+  assert.ok(pieces.every((p) => p.length <= 120));
+  assert.ok(pieces.every((p) => !/\d\.$/.test(p)));
+  assert.deepEqual(splitForSpeech('नमस्ते'), ['नमस्ते']);
+  assert.equal(splitForSpeech('a'.repeat(250)).join(''), 'a'.repeat(250));
 });

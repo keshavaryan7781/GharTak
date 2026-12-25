@@ -11,7 +11,7 @@ import os
 import re
 
 os.environ.update(DB_NAME="ghartak_contract", LLM_MODE="mock", JWT_SECRET="contract-export-only-" + "x" * 32)
-os.environ["GOOGLE_CLIENT_ID"] = os.environ["TURNSTILE_SECRET"] = ""  # ignore the developer's own .env
+os.environ["GOOGLE_CLIENT_ID"] = os.environ["TURNSTILE_SECRET"] = os.environ["AZURE_SPEECH_KEY"] = ""  # ignore the developer's own .env
 
 from fastapi.testclient import TestClient  # noqa: E402
 from pymongo import MongoClient  # noqa: E402

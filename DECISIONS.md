@@ -54,3 +54,4 @@
 - The app starts with no .env and no keys: LLM_MODE=auto (real Gemini only if GEMINI_API_KEY is set, otherwise demo answers with a visible "Demo mode: no Gemini API key set" banner); JWT_SECRET random if missing; demo accounts created at startup (SEED_DEMO=true in compose).
 - Docker images never contain .env files (.dockerignore); root .env.example documents the optional settings.
 - README "Getting Started" rewritten to match the code (setting names, frontend/ folder, port 3000, repo URL).
+- Play Audio no longer depends on the device: Azure Speech (free tier F0, AZURE_SPEECH_KEY) speaks 14 languages first, then the device's own voice. The other 9 languages use the device, then Gemini TTS (about 30 free clips a day).

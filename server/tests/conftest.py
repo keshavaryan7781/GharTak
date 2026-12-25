@@ -4,7 +4,7 @@ import os
 os.environ["DB_NAME"] = "ghartak_test"
 os.environ["JWT_SECRET"] = "test-only-secret-" + "x" * 32
 os.environ["LLM_MODE"] = "mock"  # tests never call a real AI
-os.environ["GOOGLE_CLIENT_ID"] = os.environ["TURNSTILE_SECRET"] = ""  # ignore the developer's own .env
+os.environ["GOOGLE_CLIENT_ID"] = os.environ["TURNSTILE_SECRET"] = os.environ["AZURE_SPEECH_KEY"] = ""  # ignore the developer's own .env
 
 import pytest
 from fastapi.testclient import TestClient

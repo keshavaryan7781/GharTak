@@ -1,7 +1,9 @@
 """Mic button and backup voice, with a fake Gemini: no key, no cost."""
 import asyncio
 from types import SimpleNamespace
+from xml.etree import ElementTree
 
+import httpx
 import pytest
 
 from app import gemini, voice
@@ -97,3 +99,39 @@ def test_demo_mode_says_voice_is_unavailable(client):
     login = auth(register_patient(client, "9000000402"))
     r = client.post("/api/voice/listen", content=b"x", headers=login | {"Content-Type": "audio/webm"})
     assert (r.status_code, r.json()["error"]) == (503, "VOICE_UNAVAILABLE")
+
+
+@pytest.fixture
+def azure(monkeypatch):
+    """Turns Azure on and answers instead of it. Set .status to make it fail."""
+    seen = SimpleNamespace(status=200, requests=[])
+
+    def answer(request):
+        seen.requests.append(request)
+        return httpx.Response(seen.status, content=b"mp3 sound" if seen.status == 200 else b"")
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(voice.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(answer), **kw))
+    monkeypatch.setattr(voice.settings, "azure_speech_key", "test-key")
+    return seen
+
+
+def test_azure_speaks_first_in_the_right_voice(client, fake, azure):
+    gemini_calls = fake().calls
+    login = auth(register_patient(client, "9000000403"))
+    r = client.post("/api/voice/speak", json={"text": "খাবার < 2 ঘণ্টা & জল", "lang": "bn-IN"}, headers=login)
+    assert r.content == b"mp3 sound" and r.headers["content-type"] == "audio/mpeg" and gemini_calls == []
+    sent = ElementTree.fromstring(azure.requests[0].content)  # still valid XML with < and & in the text
+    assert sent[0].attrib["name"] == "bn-IN-TanishaaNeural" and "".join(sent.itertext()) == "খাবার < 2 ঘণ্টা & জল"
+    assert "bn" in client.get("/api/health").json()["voiceLanguages"]
+
+
+def test_gemini_speaks_when_azure_cannot(fake, azure):
+    speech = fake(spoken(b"RIFF1"), spoken(b"RIFF2"))
+    assert asyncio.run(voice.speak("हम जाइब", "mai-IN")) == b"RIFF1" and azure.requests == []  # no Maithili voice there
+    azure.status = 429  # free limit reached
+    assert asyncio.run(voice.speak("पानी पिएं", "hi-IN")) == b"RIFF2" and len(speech.calls) == 2
+
+
+def test_no_azure_key_means_no_voice_languages(client):
+    assert client.get("/api/health").json()["voiceLanguages"] == []

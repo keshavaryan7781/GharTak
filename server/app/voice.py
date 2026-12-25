@@ -1,7 +1,7 @@
-"""Speech in and speech out through Gemini's speech models (same key and client as gemini.py).
+"""Speech in through Gemini; speech out through Azure Speech (14 languages), then Gemini (every language).
 
 transcribe(audio) -> the words exactly as spoken. Verbatim mode only: the "smart" mode may edit what was said.
-speak(text)       -> a WAV file. The browser uses this only when the phone has no voice for the language.
+speak(text, lang) -> MP3 from Azure, or WAV from Gemini when Azure has no key, no voice for the language, or fails.
 Audio and text are never stored in the database and never logged.
 """
 import asyncio
@@ -11,7 +11,9 @@ import logging
 import re
 import wave
 from collections import OrderedDict
+from xml.sax.saxutils import escape
 
+import httpx
 from google.genai import types
 
 from app import gemini
@@ -21,7 +23,18 @@ from app.errors import ApiError
 LISTEN_S, SPEAK_S = 15, 28  # per model, up to three. A whole care plan takes about 16 s to speak; the browser waits 90 s
 CACHE_SIZE = 20  # last spoken sentences kept in memory (about 1 MB each), so a replay costs nothing
 log = logging.getLogger("ghartak.voice")
-_spoken: OrderedDict[str, bytes] = OrderedDict()
+_spoken: OrderedDict[tuple[str, str], bytes] = OrderedDict()
+
+AZURE_VOICES = {
+    "en": "en-IN-NeerjaNeural", "bn": "bn-IN-TanishaaNeural", "hi": "hi-IN-SwaraNeural", "as": "as-IN-YashicaNeural",
+    "gu": "gu-IN-DhwaniNeural", "kn": "kn-IN-SapnaNeural", "ml": "ml-IN-SobhanaNeural", "mr": "mr-IN-AarohiNeural",
+    "ne": "ne-NP-HemkalaNeural", "or": "or-IN-SubhasiniNeural", "pa": "pa-IN-VaaniNeural", "ta": "ta-IN-PallaviNeural",
+    "te": "te-IN-ShrutiNeural", "ur": "ur-IN-GulNeural"}
+
+
+def voice_languages() -> list[str]:
+    """Languages where the website should ask the server first, instead of using the device's own voice."""
+    return list(AZURE_VOICES) if settings.azure_speech_key else []
 
 
 async def _first_that_works(models: str, seconds: int, call):
@@ -70,10 +83,35 @@ def _as_wav(data: bytes, mime_type: str) -> bytes:
     return out.getvalue()
 
 
-async def speak(text: str) -> bytes:
-    if text in _spoken:
-        _spoken.move_to_end(text)
-        return _spoken[text]
+async def _azure(text: str, lang: str) -> bytes | None:
+    """None = no key, no voice for this language, or Azure failed (free limit: 20 a minute, 500,000 letters a month)."""
+    name = AZURE_VOICES.get(lang)
+    if not (settings.azure_speech_key and name):
+        return None
+    ssml = (f"<speak version='1.0' xml:lang='{name[:5]}'><voice name='{name}'>"
+            f"<prosody rate='-8%'>{escape(text)}</prosody></voice></speak>")
+    try:
+        async with httpx.AsyncClient(timeout=10) as http:
+            answer = await http.post(
+                f"https://{settings.azure_speech_region}.tts.speech.microsoft.com/cognitiveservices/v1",
+                content=ssml.encode(), headers={
+                    "Ocp-Apim-Subscription-Key": settings.azure_speech_key, "Content-Type": "application/ssml+xml",
+                    "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "speech-client"})
+    except httpx.HTTPError as e:
+        log.warning("azure: %s", type(e).__name__)
+        return None
+    if answer.status_code != 200 or not answer.content:
+        log.warning("azure: %s, %d bytes", answer.status_code, len(answer.content))
+        return None
+    return answer.content
+
+
+async def speak(text: str, lang: str = "") -> bytes:
+    lang = lang.lower().split("-")[0]
+    key = (lang, text)
+    if key in _spoken:
+        _spoken.move_to_end(key)
+        return _spoken[key]
 
     config = types.GenerateContentConfig(
         response_modalities=["AUDIO"],
@@ -86,8 +124,8 @@ async def speak(text: str) -> bytes:
         blob = next((p.inline_data for p in answer.parts or [] if p.inline_data and p.inline_data.data), None)
         return _as_wav(blob.data, blob.mime_type) if blob else None
 
-    audio = await _first_that_works(settings.gemini_model_speak, SPEAK_S, call)
-    _spoken[text] = audio
+    audio = await _azure(text, lang) or await _first_that_works(settings.gemini_model_speak, SPEAK_S, call)
+    _spoken[key] = audio
     if len(_spoken) > CACHE_SIZE:
         _spoken.popitem(last=False)
     return audio

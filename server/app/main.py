@@ -16,6 +16,7 @@ from app.errors import ApiError
 from app.lang import LANGUAGES
 from app.limiter import limiter
 from app.routers import auth, visit_steps, visits, voice
+from app.voice import voice_languages
 
 MAX_BODY_BYTES = 200_000
 
@@ -88,7 +89,8 @@ async def on_crash(_: Request, e: Exception):
 async def health():
     # llmMode "mock" = no Gemini key: the screens show a "demo mode / key not set" notice
     return {"ok": True, "llmMode": settings.ai_mode, "aiKeySet": bool(settings.gemini_api_key),
-            "googleClientId": settings.google_client_id}  # public by design: the Google button needs it
+            "googleClientId": settings.google_client_id,  # public by design: the Google button needs it
+            "voiceLanguages": voice_languages()}
 
 
 @app.get("/api/languages")

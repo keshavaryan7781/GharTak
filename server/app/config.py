@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Speech models, same rule. Listening = speech to text, speaking = text to speech.
     gemini_model_listen: str = "gemini-transcribe-1,gemini-3.5-transcribe"
     gemini_model_speak: str = "gemini-3.8-flash-lite-tts,gemini-3.8-flash-tts,gemini-3.1-flash-tts-preview"
+    # Azure Speech (free tier F0): the same voice on every phone and computer. Empty key = off, see voice.py.
+    azure_speech_key: str = ""
+    azure_speech_region: str = "centralindia"
     allowed_origin: str = "http://localhost:5173,http://localhost:3000"  # comma-separated for several
     mongodb_uri: str = "mongodb://localhost:27017"
     db_name: str = "ghartak"
