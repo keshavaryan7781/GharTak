@@ -31,6 +31,22 @@ AZURE_VOICES = {
     "ne": "ne-NP-HemkalaNeural", "or": "or-IN-SubhasiniNeural", "pa": "pa-IN-VaaniNeural", "ta": "ta-IN-PallaviNeural",
     "te": "te-IN-ShrutiNeural", "ur": "ur-IN-GulNeural"}
 
+# Heard in tests on 2026-12-25: the Assamese voice says "650 mg" like 150, the Bengali and Nepali voices garble "mg".
+# Digits and units in the patient's own script are said correctly. Only the sound changes, never the text on screen.
+SAY = {
+    "as": ("০১২৩৪৫৬৭৮৯", {"mg": "মিলিগ্ৰাম", "mcg": "মাইক্ৰ'গ্ৰাম", "ml": "মিলিলিটাৰ", "g": "গ্ৰাম"}),
+    "bn": ("০১২৩৪৫৬৭৮৯", {"mg": "মিলিগ্রাম", "mcg": "মাইক্রোগ্রাম", "ml": "মিলিলিটার", "g": "গ্রাম"}),
+    "ne": ("०१२३४५६७८९", {"mg": "मिलिग्राम", "mcg": "माइक्रोग्राम", "ml": "मिलिलिटर", "g": "ग्राम"}),
+}
+
+
+def _as_spoken(text: str, lang: str) -> str:
+    if lang not in SAY:
+        return text
+    digits, units = SAY[lang]
+    text = re.sub(r"(\d)\s*(mcg|mg|ml|g)(?![A-Za-z])", lambda m: f"{m[1]} {units[m[2].lower()]}", text, flags=re.I)
+    return text.translate(str.maketrans("0123456789", digits))
+
 
 def voice_languages() -> list[str]:
     """Languages where the website should ask the server first, instead of using the device's own voice."""
@@ -89,7 +105,7 @@ async def _azure(text: str, lang: str) -> bytes | None:
     if not (settings.azure_speech_key and name):
         return None
     ssml = (f"<speak version='1.0' xml:lang='{name[:5]}'><voice name='{name}'>"
-            f"<prosody rate='-8%'>{escape(text)}</prosody></voice></speak>")
+            f"<prosody rate='-8%'>{escape(_as_spoken(text, lang))}</prosody></voice></speak>")
     try:
         async with httpx.AsyncClient(timeout=10) as http:
             answer = await http.post(

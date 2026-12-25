@@ -122,7 +122,7 @@ def test_azure_speaks_first_in_the_right_voice(client, fake, azure):
     r = client.post("/api/voice/speak", json={"text": "খাবার < 2 ঘণ্টা & জল", "lang": "bn-IN"}, headers=login)
     assert r.content == b"mp3 sound" and r.headers["content-type"] == "audio/mpeg" and gemini_calls == []
     sent = ElementTree.fromstring(azure.requests[0].content)  # still valid XML with < and & in the text
-    assert sent[0].attrib["name"] == "bn-IN-TanishaaNeural" and "".join(sent.itertext()) == "খাবার < 2 ঘণ্টা & জল"
+    assert sent[0].attrib["name"] == "bn-IN-TanishaaNeural" and "".join(sent.itertext()) == "খাবার < ২ ঘণ্টা & জল"
     assert "bn" in client.get("/api/health").json()["voiceLanguages"]
 
 
@@ -135,3 +135,14 @@ def test_gemini_speaks_when_azure_cannot(fake, azure):
 
 def test_no_azure_key_means_no_voice_languages(client):
     assert client.get("/api/health").json()["voiceLanguages"] == []
+
+
+@pytest.mark.parametrize("lang, text, said", [
+    ("as", "650 mg ৰ এটা", "৬৫০ মিলিগ্ৰাম ৰ এটা"),
+    ("bn", "2.5mg-এর, 10 ml, 250 mcg", "২.৫ মিলিগ্রাম-এর, ১০ মিলিলিটার, ২৫০ মাইক্রোগ্রাম"),
+    ("ne", "५०० mg र 1 g", "५०० मिलिग्राम र १ ग्राम"),
+    ("bn", "৭৫ মিলিগ্রাম, Omega 3 gel", "৭৫ মিলিগ্রাম, Omega ৩ gel"),
+    ("hi", "500 mg", "500 mg"),
+])
+def test_doses_are_written_for_the_voice(lang, text, said):
+    assert voice._as_spoken(text, lang) == said

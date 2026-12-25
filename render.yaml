@@ -24,6 +24,6 @@ services:
       - key: AZURE_SPEECH_KEY # free Azure Speech key: the same voice on every device
         sync: false
       - key: AZURE_SPEECH_REGION # the region chosen for the Azure Speech resource
-        value: centralindia
+        value: eastasia
       - key: ALLOWED_ORIGIN # the Vercel address, e.g. https://ghartak.vercel.app (no slash at the end)
         sync: false
