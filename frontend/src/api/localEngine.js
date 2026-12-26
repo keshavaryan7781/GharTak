@@ -798,7 +798,7 @@ function buildDocumentsForVisit(visit) {
 }
 
 /**
- * Handles all GharTak API endpoints locally when the external FastAPI server is not running.
+ * Handles all HUMDUM API endpoints locally when the external FastAPI server is not running.
  */
 export async function handleLocalApiRequest(method, path, body, token) {
   const state = loadState();

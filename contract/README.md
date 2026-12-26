@@ -1,4 +1,4 @@
-# GharTak API contract
+# HUMDUM API contract
 
 Everything the React client needs from the backend. Generated files here come from `server/` (Pydantic is the source of truth); **don't edit them by hand**. If something doesn't fit your screens, ask for a change instead.
 

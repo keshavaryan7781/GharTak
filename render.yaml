@@ -1,7 +1,7 @@
 # Backend on Render: New > Blueprint > pick this repo. Render asks for the values marked "sync: false".
 services:
   - type: web
-    name: ghartak-api
+    name: humdum-api
     runtime: docker
     rootDir: server
     plan: free
@@ -25,5 +25,5 @@ services:
         sync: false
       - key: AZURE_SPEECH_REGION # the region chosen for the Azure Speech resource
         value: eastasia
-      - key: ALLOWED_ORIGIN # the Vercel address, e.g. https://ghartak.vercel.app (no slash at the end)
+      - key: ALLOWED_ORIGIN # the Vercel address, e.g. https://humdum.vercel.app (no slash at the end)
         sync: false

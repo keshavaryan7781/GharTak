@@ -1,23 +1,26 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore.js';
 import { useVisitUIStore } from '../store/useVisitUIStore.js';
 import { useUiLang } from '../store/useLangStore.js';
+import { useThemeStore } from '../store/useThemeStore.js';
+import { haptic } from '../utils/haptics.js';
+import { HumdumLogo } from './HumdumLogo.jsx';
+import { LogoutDoorIcon } from './icons/index.js';
 import { LanguageButton } from './LanguageButton.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 
-/**
- * Clean 3-zone top bar: [Wordmark] — [Nav links] — [1 primary action]
- */
 export function AppHeader({ navLinks = [], rightSlot = null }) {
   const navigate = useNavigate();
   const role = useAuthStore((s) => s.role);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const resetVisitUI = useVisitUIStore((s) => s.resetVisitUI);
+  const comfortText = useThemeStore((s) => s.comfortText);
+  const toggleComfortText = useThemeStore((s) => s.toggleComfortText);
 
   const { t: patientLabels } = useUiLang();
-  const isDoctor = role === 'doctor'; // doctor screens are in English
+  const isDoctor = role === 'doctor';
   const signOutLabel = isDoctor ? 'Sign Out' : patientLabels.signOut;
 
   const homePath = role === 'doctor' ? '/doctor/queue' : role === 'patient' ? '/patient/join' : '/';
@@ -29,24 +32,33 @@ export function AppHeader({ navLinks = [], rightSlot = null }) {
   };
 
   return (
-    <header className="no-print border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Zone 1: Single-element brand wordmark */}
-        <Link
-          to={homePath}
-          className="text-lg font-bold tracking-tight text-teal-800 whitespace-nowrap shrink-0"
-        >
-          GharTak
-        </Link>
+    <header className="no-print border-b border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 transition-colors duration-150">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
 
-        {/* Zone 2: Clean single-line navigation links */}
+        <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+          <Link
+            to={homePath}
+            className="group inline-flex items-center whitespace-nowrap shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
+          >
+            <HumdumLogo size="sm" compact />
+          </Link>
+          {role ? (
+            <span className="hidden md:inline-flex items-center rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300 capitalize whitespace-nowrap">
+              {role}
+            </span>
+          ) : null}
+        </div>
+
         {navLinks.length > 0 ? (
-          <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <nav
+            aria-label="Primary"
+            className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300"
+          >
             {navLinks.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="hover:text-teal-800 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-teal-800 dark:hover:text-teal-300 hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 {item.label}
               </Link>
@@ -56,24 +68,39 @@ export function AppHeader({ navLinks = [], rightSlot = null }) {
           <div className="hidden sm:block" />
         )}
 
-        {/* Zone 3: Single primary action or account sign-out */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {isDoctor ? null : <LanguageButton />}
+          {isDoctor ? null : (
+            <button
+              type="button"
+              onClick={() => {
+                haptic(15);
+                toggleComfortText();
+              }}
+              aria-label={comfortText ? 'Use standard text size' : 'Use larger text size'}
+              aria-pressed={comfortText}
+              title={comfortText ? 'Standard text size (A)' : 'Larger text size (A+)'}
+              className="inline-flex min-h-12 min-w-12 sm:min-h-10 sm:min-w-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-sm font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white transition-all duration-150 ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
+            >
+              {comfortText ? 'A+' : 'A'}
+            </button>
+          )}
+          <ThemeToggle patientSize={!isDoctor} />
           {rightSlot ? (
             rightSlot
           ) : user ? (
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="group inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white transition-all duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="indic-text">{signOutLabel}</span>
+              <LogoutDoorIcon className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline indic-text">{signOutLabel}</span>
             </button>
           ) : (
             <Link
               to="/register"
-              className="inline-flex min-h-10 items-center rounded-lg bg-teal-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex min-h-10 items-center rounded-xl bg-teal-700 px-3.5 sm:px-4 py-1.5 text-sm font-semibold text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 transition-all duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 whitespace-nowrap shrink-0"
             >
               {patientLabels.createAccount}
             </Link>

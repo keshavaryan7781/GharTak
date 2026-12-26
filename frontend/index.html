@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GharTak — Patient & Doctor Care Communication</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <title>HUMDUM — Patient & Doctor Care Communication</title>
     <meta
       name="description"
-      content="Voice-first clinical communication connecting patients and doctors from symptom intake through verified care plans and printable take-home documents."
+      content="Your voice-first companion, all the way home. Connecting patients and doctors from symptom intake through verified care plans and printable take-home documents."
     />
-    <meta property="og:title" content="GharTak — Patient & Doctor Care Communication" />
+    <meta property="og:title" content="HUMDUM — Patient & Doctor Care Communication" />
     <meta
       property="og:description"
-      content="Voice-first clinical communication connecting patients and doctors from symptom intake through verified care plans and printable take-home documents."
+      content="Your voice-first companion, all the way home. Connecting patients and doctors from symptom intake through verified care plans and printable take-home documents."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -21,8 +22,22 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        var raw = localStorage.getItem('humdum-theme');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.state && parsed.state.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+          if (parsed && parsed.state && parsed.state.comfortText) {
+            document.documentElement.classList.add('text-comfort-lg');
+          }
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 antialiased selection:bg-teal-100 selection:text-teal-900 dark:selection:bg-teal-900 dark:selection:text-teal-100 transition-colors duration-200 motion-reduce:transition-none">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

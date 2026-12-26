@@ -170,6 +170,7 @@ export function toUiPlan(planState) {
     follow_up: [dp.followUp?.when, dp.followUp?.where].filter(Boolean).join(' · '),
     next_steps: dp.nextSteps,
     lifestyle: dp.lifestyle,
+    advice_native: pp ? [...pp.nextStepsPatientLang, ...pp.lifestylePatientLang].filter(Boolean) : [],
     unclear_items: dp.unclearItems,
     native_plan_text: nativeLines.join('\n'),
     english_back_translation: pp?.backTranslationDoctorLang || '',

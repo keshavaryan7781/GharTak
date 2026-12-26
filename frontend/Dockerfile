@@ -1,4 +1,4 @@
-# GharTak website: build the React app, then serve it with nginx on port 3000.
+# HUMDUM website: build the React app, then serve it with nginx on port 3000.
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

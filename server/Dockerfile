@@ -1,4 +1,4 @@
-# GharTak backend: Python 3.11 + FastAPI. Started by docker-compose.yml at the repo root.
+# HUMDUM backend: Python 3.11 + FastAPI. Started by docker-compose.yml at the repo root.
 FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt .

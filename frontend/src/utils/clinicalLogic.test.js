@@ -9,6 +9,7 @@ import {
   splitForSpeech,
   findUnclearPlanFields,
   detectPlanMismatch,
+  quotedPhraseIndices,
   groupMedicinesByTimeOfDay,
   evaluateQuickCheckRecall,
   sortQueueByToken,
@@ -188,4 +189,11 @@ test('splitForSpeech keeps every word and never cuts a dose', () => {
   assert.ok(pieces.every((p) => !/\d\.$/.test(p)));
   assert.deepEqual(splitForSpeech('नमस्ते'), ['नमस्ते']);
   assert.equal(splitForSpeech('a'.repeat(250)).join(''), 'a'.repeat(250));
+});
+
+test('quotedPhraseIndices links a flag only to the phrase it quotes, never to an unrelated one', () => {
+  const phrases = [{ native: 'গ্যাস' }, { native: 'বুকে চাপ লাগে' }, { native: 'একটু ঘাম হয়' }];
+  assert.deepEqual(quotedPhraseIndices({ label: "'গ্যাস' (gas) / 'বুকে চাপ' (pressure on the chest)" }, phrases), [0, 1]);
+  assert.deepEqual(quotedPhraseIndices({ label: 'Allergies not mentioned', detail: "Needed before prescribing; the patient's list is empty, it's unknown." }, phrases), []);
+  assert.deepEqual(quotedPhraseIndices(undefined, undefined), []);
 });

@@ -49,5 +49,5 @@ export function HumanCheck({ onToken }) {
     };
   }, []);
 
-  return SITE_KEY ? <div ref={boxRef} className="min-h-16 text-sm font-medium text-red-800" /> : null;
+  return SITE_KEY ? <div ref={boxRef} className="min-h-16 text-sm font-medium text-red-800 dark:text-red-300" /> : null;
 }

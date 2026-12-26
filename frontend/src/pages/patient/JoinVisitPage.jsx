@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ChevronRight, LoaderCircle } from 'lucide-react';
 import { createVisit, getPatientVisits } from '../../api/endpoints.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
 import { useUiLang } from '../../store/useLangStore.js';
@@ -15,8 +15,18 @@ import {
 import { SafetyBanner } from '../../components/SafetyBanner.jsx';
 import { AppHeader } from '../../components/AppHeader.jsx';
 import { SpeakButton } from '../../components/SpeakButton.jsx';
+import { HowToUseCard } from '../../components/HowToUseCard.jsx';
+import { SkeletonCard } from '../../components/SkeletonCard.jsx';
 import { ErrorAlert } from '../../components/ErrorAlert.jsx';
+import {
+  ArrowRightGlideIcon,
+  CheckDrawIcon,
+  KeyCodeIcon,
+  MicWaveIcon,
+} from '../../components/icons/index.js';
 import { Button, Card, Input, Label } from '../../components/ui/primitives.jsx';
+import { haptic } from '../../utils/haptics.js';
+import { cn } from '../../lib/utils.js';
 
 function getResumePath(visit) {
   if (visit.status === VISIT_STATUS.COMPLETED || visit.status === VISIT_STATUS.PLAN_ACCEPTED) {
@@ -45,6 +55,14 @@ export default function JoinVisitPage() {
   const [tokenNumber, setTokenNumber] = useState('');
   const [validationError, setValidationError] = useState('');
 
+  const [shakeCode, setShakeCode] = useState(false);
+
+  const triggerCodeShake = () => {
+    setShakeCode(false);
+    requestAnimationFrame(() => setShakeCode(true));
+    setTimeout(() => setShakeCode(false), 320);
+  };
+
   const { data: visitsData, isLoading: loadingVisits } = useQuery({
     queryKey: ['patient-visits'],
     queryFn: getPatientVisits,
@@ -52,7 +70,14 @@ export default function JoinVisitPage() {
 
   const startVisitMutation = useMutation({
     mutationFn: createVisit,
+    onError: (err) => {
+      haptic([20, 40, 20]);
+      if (err?.code === 'DOCTOR_CODE_NOT_FOUND') {
+        triggerCodeShake();
+      }
+    },
     onSuccess: (data) => {
+      haptic(30);
       const visit = data?.visit || data;
       setActiveVisitId(visit.id);
       setCurrentStep('story');
@@ -68,10 +93,13 @@ export default function JoinVisitPage() {
 
     const code = doctorCode.trim().toUpperCase();
     if (!code) {
+      haptic([20, 40, 20]);
       setValidationError(t.errDoctorCode);
+      triggerCodeShake();
       return;
     }
 
+    haptic(15);
     startVisitMutation.mutate({
       doctor_code: code,
       token_number: tokenNumber.trim() ? Number(tokenNumber.trim()) : undefined,
@@ -81,25 +109,35 @@ export default function JoinVisitPage() {
   const visits = visitsData?.visits || [];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors duration-150">
       <SafetyBanner />
       <AppHeader navLinks={[{ to: '/patient/join', label: t.startVisit }]} />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:py-10">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:py-10 space-y-6">
+        <HowToUseCard
+          title={t.forPatients}
+          indic={langCode !== 'en'}
+          steps={[
+            { icon: KeyCodeIcon, title: t.joinTitle },
+            { icon: MicWaveIcon, title: t.storyTitle },
+            { icon: CheckDrawIcon, title: t.planTitle },
+          ]}
+        />
+
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-          {/* Primary single-task card */}
+
           <section className="lg:col-span-7">
             <Card className="p-6 sm:p-8 space-y-6">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-600">
+                <p className="text-sm font-semibold text-teal-800 dark:text-teal-300">
                   {user?.name}
                 </p>
-                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 indic-text">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 indic-text">
                   {t.joinTitle}
                 </h1>
-                <p className="text-lg text-slate-600 indic-text">{t.joinSubtitle}</p>
+                <p className="text-lg text-slate-600 dark:text-slate-400 indic-text">{t.joinSubtitle}</p>
                 {langCode !== 'en' ? (
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Enter your doctor&apos;s OPD code (e.g. DR-DEMO1) to begin your visit.
                   </p>
                 ) : null}
@@ -117,7 +155,7 @@ export default function JoinVisitPage() {
               {validationError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-800"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-800 motion-safe:animate-shake dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
                 >
                   {validationError}
                 </div>
@@ -132,14 +170,25 @@ export default function JoinVisitPage() {
                   <Label htmlFor="doctor-code-input" className="text-base">
                     {t.doctorCodeLabel}
                   </Label>
-                  <Input
-                    id="doctor-code-input"
-                    value={doctorCode}
-                    onChange={(e) => setDoctorCode(e.target.value.toUpperCase())}
-                    placeholder="DR-DEMO1"
-                    autoCapitalize="characters"
-                    className="min-h-14 font-mono text-xl font-semibold tracking-wider uppercase"
-                  />
+                  <div className="group relative">
+                    <KeyCodeIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-teal-700 dark:text-teal-400" />
+                    <Input
+                      id="doctor-code-input"
+                      value={doctorCode}
+                      onChange={(e) => setDoctorCode(e.target.value.toUpperCase())}
+                      placeholder="DR-DEMO1"
+                      autoCapitalize="characters"
+                      className={cn(
+                        'min-h-14 pl-12 font-mono text-xl font-semibold tracking-wider uppercase',
+                        (shakeCode || startVisitMutation.error?.code === 'DOCTOR_CODE_NOT_FOUND') &&
+                          'border-red-500 ring-2 ring-red-500/20 bg-red-50/50 dark:bg-red-950/30',
+                        shakeCode && 'motion-safe:animate-shake'
+                      )}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+                    Ask the hospital desk for your doctor&apos;s code.
+                  </p>
                 </div>
 
                 <div>
@@ -161,29 +210,30 @@ export default function JoinVisitPage() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full"
+                  className="group w-full min-h-14"
                   disabled={startVisitMutation.isPending}
                 >
+                  {startVisitMutation.isPending ? (
+                    <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
+                  ) : null}
                   <span className="indic-text">
                     {startVisitMutation.isPending ? 'Starting...' : t.startVisit}
                   </span>
-                  <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  {!startVisitMutation.isPending ? (
+                    <ArrowRightGlideIcon className="h-5 w-5 shrink-0" />
+                  ) : null}
                 </Button>
               </form>
             </Card>
           </section>
 
-          {/* Existing / Recent Visits */}
           <section className="lg:col-span-5 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">{t.recentVisits}</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">{t.recentVisits}</h2>
 
             {loadingVisits ? (
-              <Card className="p-6 space-y-3">
-                <div className="h-5 w-2/3 rounded bg-slate-100" />
-                <div className="h-4 w-1/2 rounded bg-slate-100" />
-              </Card>
+              <SkeletonCard lines={2} className="p-5" />
             ) : visits.length === 0 ? (
-              <Card className="p-6 text-base text-slate-600 leading-relaxed">
+              <Card className="p-6 text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 {t.noVisits}
               </Card>
             ) : (
@@ -192,7 +242,7 @@ export default function JoinVisitPage() {
                   const statusMeta = getVisitStatusMeta(visit.status);
                   const resumePath = getResumePath(visit);
                   return (
-                    <Card key={visit.id} className="p-4">
+                    <Card key={visit.id} className="p-4 hover:border-teal-300 dark:hover:border-teal-700">
                       <button
                         type="button"
                         onClick={() => {
@@ -202,22 +252,22 @@ export default function JoinVisitPage() {
                         className="flex w-full min-h-12 items-center justify-between gap-3 text-left cursor-pointer group"
                       >
                         <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                            <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                            <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                               Token #{String(visit.token_number).padStart(2, '0')}
                             </span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-medium text-teal-800">{statusMeta.label}</span>
+                            <span className="font-medium text-teal-800 dark:text-teal-300">{statusMeta.label}</span>
                           </div>
-                          <p className="text-base font-semibold text-slate-900 truncate">
+                          <p className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
                             {visit.doctor_name}
                           </p>
-                          <p className="text-sm text-slate-600 truncate">
+                          <p className="text-sm text-slate-600 dark:text-slate-400 truncate">
                             {visit.hospital}
                           </p>
                         </div>
                         <ChevronRight
-                          className="h-5 w-5 shrink-0 text-slate-400 group-hover:text-teal-700 transition-colors"
+                          className="h-5 w-5 shrink-0 text-slate-400 group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors duration-150"
                           aria-hidden="true"
                         />
                       </button>

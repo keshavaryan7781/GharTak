@@ -1,4 +1,4 @@
-# GharTak
+# HUMDUM
 
 **Voice-First Healthcare Communication Companion**
 
@@ -9,7 +9,7 @@
 [![Gemini API](https://img.shields.io/badge/AI-Google_Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-GharTak ("all the way home") is a voice-first clinical communication web application built for patients who travel across states for hospital treatment and do not speak the hospital's language. Instead of stopping at one-way symptom translation, GharTak closes the full consultation loop: **patient story & read-back → 30-second English doctor summary → safety-locked bilingual care plan → voice teach-back verification → printable local-doctor and ASHA handoff documents.**
+HUMDUM ("close companion") is a voice-first clinical communication web application built for patients who travel across states for hospital treatment and do not speak the hospital's language. Instead of stopping at one-way symptom translation, HUMDUM closes the full consultation loop: **patient story & read-back → 30-second English doctor summary → safety-locked bilingual care plan → voice teach-back verification → printable local-doctor and ASHA handoff documents.**
 
 ---
 

@@ -30,7 +30,7 @@ async def lifespan(_: FastAPI):
     await client.close()          # runs once, when the server stops
 
 
-app = FastAPI(title="GharTak API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="HUMDUM API", version="0.1.0", lifespan=lifespan)
 app.state.limiter = limiter
 
 

@@ -307,6 +307,18 @@ export function detectPlanMismatch(plan) {
 }
 
 /**
+ * Which of the patient's own phrases a flag quotes, e.g. 'বুকে চাপ' (pressure on the chest).
+ * Empty when it quotes none: the doctor must never be shown an unrelated phrase as the reason for a flag.
+ */
+export function quotedPhraseIndices(flag, phrases = []) {
+  const quoted = [...`${flag?.label || ''} ${flag?.detail || ''}`.matchAll(/['"‘“]([^'"‘’“”]{2,})['"’”]/g)].map((m) => m[1].trim().toLowerCase());
+  return phrases.flatMap((p, i) => {
+    const native = String(p?.native || '').trim().toLowerCase();
+    return native && quoted.some((q) => native.includes(q) || q.includes(native)) ? [i] : [];
+  });
+}
+
+/**
  * Groups approved medicines into Morning, Afternoon, and Night schedule buckets
  * for the patient-friendly Plan Player.
  */

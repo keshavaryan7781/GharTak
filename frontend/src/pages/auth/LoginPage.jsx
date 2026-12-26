@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Stethoscope, UserRound } from 'lucide-react';
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { changeLanguage, getMe, googleLogin, login } from '../../api/endpoints.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
 import { useLangStore, useUiLang } from '../../store/useLangStore.js';
@@ -10,6 +10,13 @@ import { GoogleButton, OrLine, useGoogleClientId } from '../../components/Google
 import { HumanCheck, humanCheckOn } from '../../components/HumanCheck.jsx';
 import { AppHeader } from '../../components/AppHeader.jsx';
 import { ErrorAlert } from '../../components/ErrorAlert.jsx';
+import { HumdumLogo } from '../../components/HumdumLogo.jsx';
+import {
+  ArrowRightGlideIcon,
+  DoctorStethoscopeIcon,
+  KeyCodeIcon,
+  PatientHeartIcon,
+} from '../../components/icons/index.js';
 import { Button, Card, Input, Label } from '../../components/ui/primitives.jsx';
 import { cn } from '../../lib/utils.js';
 
@@ -26,6 +33,7 @@ export default function LoginPage() {
   const [pin, setPin] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
   const [fieldError, setFieldError] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [checkNo, setCheckNo] = useState(0); // a human-check token works once; a new number asks for a new one
@@ -132,7 +140,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors duration-150">
       <SafetyBanner />
       <AppHeader
         navLinks={[
@@ -143,50 +151,54 @@ export default function LoginPage() {
 
       <main lang={langCode} className="indic-text mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 lg:py-12">
         <div className="grid w-full grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Clinical context panel */}
+
           <section className="lg:col-span-6 space-y-6 pt-2">
-            <div className="space-y-3">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl leading-tight">
+            <div className="space-y-4">
+              <HumdumLogo size="lg" showFullForm className="flex mb-7" />
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-4xl leading-tight">
                 {t.heroTitle}
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
                 {t.heroBody}
               </p>
             </div>
 
-            <div className="border-t border-slate-200 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">{t.forPatients}</h2>
-                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="group rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 transition-colors duration-150 hover:border-teal-300 dark:hover:border-teal-700">
+                <h2 className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-50">
+                  <PatientHeartIcon className="h-5 w-5 text-teal-700 dark:text-teal-400" />
+                  <span>{t.forPatients}</span>
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {t.forPatientsBody}
                 </p>
               </div>
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">{t.forDoctors}</h2>
-                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+              <div className="group rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 transition-colors duration-150 hover:border-teal-300 dark:hover:border-teal-700">
+                <h2 className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-50">
+                  <DoctorStethoscopeIcon className="h-5 w-5 text-teal-700 dark:text-teal-400" />
+                  <span>{t.forDoctors}</span>
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {t.forDoctorsBody}
                 </p>
               </div>
             </div>
-
           </section>
 
-          {/* Role & Login Form Card */}
           <section className="lg:col-span-6">
             <Card className="p-6 sm:p-8">
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">{t.signInTitle}</h2>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">{t.signInTitle}</h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                     {t.chooseRole}
                   </p>
                 </div>
 
-                {/* Role Selector */}
                 <div
                   role="tablist"
                   aria-label="Account role"
-                  className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5"
+                  className="grid grid-cols-2 gap-2.5"
                 >
                   <button
                     type="button"
@@ -198,14 +210,17 @@ export default function LoginPage() {
                       loginMutation.reset();
                     }}
                     className={cn(
-                      'flex min-h-12 items-center justify-center gap-2 rounded-lg text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                      'group flex min-h-16 flex-col items-start justify-center gap-1 rounded-xl border p-3.5 text-left transition-all duration-150 cursor-pointer',
                       role === 'patient'
-                        ? 'bg-white text-teal-800 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'border-teal-500 bg-teal-50 text-teal-900 ring-2 ring-teal-500/20 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-400/25'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                     )}
                   >
-                    <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{t.patient}</span>
+                    <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold">
+                      <PatientHeartIcon className="h-4.5 w-4.5 shrink-0" isActive={role === 'patient'} />
+                      <span>{t.patient}</span>
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Mobile &amp; PIN</span>
                   </button>
                   <button
                     type="button"
@@ -217,21 +232,24 @@ export default function LoginPage() {
                       loginMutation.reset();
                     }}
                     className={cn(
-                      'flex min-h-12 items-center justify-center gap-2 rounded-lg text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                      'group flex min-h-16 flex-col items-start justify-center gap-1 rounded-xl border p-3.5 text-left transition-all duration-150 cursor-pointer',
                       role === 'doctor'
-                        ? 'bg-white text-teal-800 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'border-teal-500 bg-teal-50 text-teal-900 ring-2 ring-teal-500/20 dark:border-teal-400 dark:bg-teal-950/60 dark:text-teal-200 dark:ring-teal-400/25'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                     )}
                   >
-                    <Stethoscope className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{t.doctor}</span>
+                    <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold">
+                      <DoctorStethoscopeIcon className="h-4.5 w-4.5 shrink-0" isActive={role === 'doctor'} />
+                      <span>{t.doctor}</span>
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">OPD Email &amp; Password</span>
                   </button>
                 </div>
 
                 {fieldError ? (
                   <div
                     role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 motion-safe:animate-shake dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
                   >
                     {fieldError}
                   </div>
@@ -263,19 +281,32 @@ export default function LoginPage() {
                           className="font-mono text-lg"
                         />
                       </div>
-                      <div>
-                        <Label htmlFor="login-pin">{t.pin}</Label>
-                        <Input
-                          id="login-pin"
-                          type="password"
-                          inputMode="numeric"
-                          maxLength={6}
-                          autoComplete="current-password"
-                          placeholder="••••"
-                          value={pin}
-                          onChange={(e) => setPin(e.target.value)}
-                          className="font-mono text-lg"
-                        />
+                      <div className="group">
+                        <Label htmlFor="login-pin" className="inline-flex items-center gap-1.5">
+                          <KeyCodeIcon className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                          <span>{t.pin}</span>
+                        </Label>
+                        <div className="relative">
+                          <Input
+                            id="login-pin"
+                            type={showSecret ? 'text' : 'password'}
+                            inputMode="numeric"
+                            maxLength={6}
+                            autoComplete="current-password"
+                            placeholder="••••"
+                            value={pin}
+                            onChange={(e) => setPin(e.target.value)}
+                            className="font-mono text-lg pr-12"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowSecret((v) => !v)}
+                            aria-label={showSecret ? 'Hide PIN' : 'Show PIN'}
+                            className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 cursor-pointer"
+                          >
+                            {showSecret ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                          </button>
+                        </div>
                       </div>
                     </>
                   ) : (
@@ -293,14 +324,25 @@ export default function LoginPage() {
                       </div>
                       <div>
                         <Label htmlFor="login-password">Password</Label>
-                        <Input
-                          id="login-password"
-                          type="password"
-                          autoComplete="current-password"
-                          placeholder="Enter password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                        />
+                        <div className="relative">
+                          <Input
+                            id="login-password"
+                            type={showSecret ? 'text' : 'password'}
+                            autoComplete="current-password"
+                            placeholder="Enter password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="pr-12"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowSecret((v) => !v)}
+                            aria-label={showSecret ? 'Hide password' : 'Show password'}
+                            className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 cursor-pointer"
+                          >
+                            {showSecret ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                          </button>
+                        </div>
                       </div>
                     </>
                   )}
@@ -310,28 +352,46 @@ export default function LoginPage() {
                   <Button
                     type="submit"
                     size="patient"
-                    className="w-full"
+                    className="group w-full"
                     disabled={loginMutation.isPending}
                   >
+                    {loginMutation.isPending ? (
+                      <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
+                    ) : null}
                     <span>{loginMutation.isPending ? t.signingIn : t.signIn}</span>
-                    <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    {!loginMutation.isPending ? (
+                      <ArrowRightGlideIcon className="h-5 w-5 shrink-0" />
+                    ) : null}
                   </Button>
                 </form>
 
-                <div className="border-t border-slate-200 pt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-                  <button
-                    type="button"
-                    onClick={fillSampleCredentials}
-                    className="font-medium text-teal-800 hover:underline underline-offset-4 cursor-pointer"
-                  >
-                    {t.fillSample}
-                  </button>
-                  <Link
-                    to="/register"
-                    className="font-semibold text-slate-800 hover:text-teal-800 hover:underline underline-offset-4"
-                  >
-                    {t.newUser}
-                  </Link>
+                <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2.5 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={fillSampleCredentials}
+                      className="font-medium text-teal-800 dark:text-teal-300 hover:underline underline-offset-4 cursor-pointer transition-colors duration-150"
+                    >
+                      {t.fillSample}
+                    </button>
+                    <Link
+                      to="/register"
+                      className="font-semibold text-slate-800 dark:text-slate-200 hover:text-teal-800 dark:hover:text-teal-300 hover:underline underline-offset-4"
+                    >
+                      {t.newUser}
+                    </Link>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {role === 'patient' ? (
+                      <>
+                        Sample patient: <span className="font-mono font-medium text-slate-700 dark:text-slate-300">9000000001</span> · PIN <span className="font-mono font-medium text-slate-700 dark:text-slate-300">1234</span>
+                      </>
+                    ) : (
+                      <>
+                        Sample doctor: <span className="font-mono font-medium text-slate-700 dark:text-slate-300">doctor@demo.test</span> · Password <span className="font-mono font-medium text-slate-700 dark:text-slate-300">demo-doctor-1</span>
+                      </>
+                    )}
+                  </p>
                 </div>
               </div>
             </Card>

@@ -53,7 +53,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
     if (err.name === 'AbortError') {
       throw new ApiClientError({ status: 504, code: 'AI_TIMEOUT', message: 'The server took too long. Please try again.' });
     }
-    throw new ApiClientError({ status: 0, code: 'NETWORK_ERROR', message: 'Could not reach the GharTak server. Please check your connection and try again.' });
+    throw new ApiClientError({ status: 0, code: 'NETWORK_ERROR', message: 'Could not reach the HUMDUM server. Please check your connection and try again.' });
   } finally {
     clearTimeout(timer);
   }

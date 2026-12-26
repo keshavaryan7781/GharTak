@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowRight, BadgeCheck, Check, Copy, Stethoscope, UserRound } from 'lucide-react';
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { getLanguages, googleLogin, registerDoctor, registerPatient } from '../../api/endpoints.js';
 import { useAuthStore } from '../../store/useAuthStore.js';
 import { useLangStore, useUiLang } from '../../store/useLangStore.js';
@@ -11,6 +11,14 @@ import { GoogleButton, OrLine, useGoogleClientId } from '../../components/Google
 import { HumanCheck, humanCheckOn } from '../../components/HumanCheck.jsx';
 import { AppHeader } from '../../components/AppHeader.jsx';
 import { ErrorAlert } from '../../components/ErrorAlert.jsx';
+import { HumdumLogo } from '../../components/HumdumLogo.jsx';
+import {
+  ArrowRightGlideIcon,
+  CheckDrawIcon,
+  CopySheetIcon,
+  DoctorStethoscopeIcon,
+  PatientHeartIcon,
+} from '../../components/icons/index.js';
 import { Button, Card, Input, Label, Select } from '../../components/ui/primitives.jsx';
 import { cn } from '../../lib/utils.js';
 
@@ -29,6 +37,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [registeredDoctor, setRegisteredDoctor] = useState(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [showSecret, setShowSecret] = useState(false);
 
   const [patientForm, setPatientForm] = useState({
     name: fromLogin?.google?.name || '',
@@ -160,7 +169,7 @@ export default function RegisterPage() {
   const doctorNeedsGoogle = role === 'doctor' && googleOn && !google;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors duration-150">
       <SafetyBanner />
       <AppHeader
         navLinks={[
@@ -170,7 +179,7 @@ export default function RegisterPage() {
         rightSlot={
           <Link
             to="/"
-            className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap transition-colors duration-150"
           >
             {t.signIn}
           </Link>
@@ -180,65 +189,63 @@ export default function RegisterPage() {
       <main className="indic-text mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
         {registeredDoctor ? (
           <Card className="p-6 sm:p-8 space-y-6">
-            <div className="space-y-2">
-              <p className="text-sm font-semibold text-green-700">Registration Complete</p>
-              <h1 className="text-2xl font-bold text-slate-900">
+            <HumdumLogo size="lg" showFullForm />
+            <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-5">
+              <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                <CheckDrawIcon className="h-4.5 w-4.5" isActive />
+                <span>Registration Complete</span>
+              </p>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
                 Welcome, {registeredDoctor.name}
               </h1>
-              <p className="text-base text-slate-600">
+              <p className="text-base text-slate-600 dark:text-slate-400">
                 Share this OPD Doctor Code at your reception desk so patients can join your queue directly.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-teal-200 bg-teal-50 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="rounded-2xl border border-teal-200 bg-teal-50 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dark:border-teal-800 dark:bg-teal-950/60">
               <div>
-                <p className="text-xs font-semibold text-teal-800">Your OPD Doctor Code</p>
+                <p className="text-xs font-semibold text-teal-800 dark:text-teal-300">Your OPD Doctor Code</p>
                 <p
                   data-testid="generated-doctor-code"
-                  className="mt-1 font-mono text-3xl font-bold tracking-wider text-slate-900 tabular-nums"
+                  className="mt-1 font-mono text-3xl font-bold tracking-wider text-slate-900 dark:text-slate-50 tabular-nums"
                 >
                   {registeredDoctor.doctor_code}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">{registeredDoctor.hospital}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{registeredDoctor.hospital}</p>
               </div>
-              <Button variant="secondary" onClick={handleCopyCode}>
-                {copiedCode ? (
-                  <>
-                    <Check className="h-4 w-4 text-green-700" aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    <span>Copy Code</span>
-                  </>
-                )}
+              <Button variant="secondary" className="group" onClick={handleCopyCode}>
+                <CopySheetIcon
+                  isCopied={copiedCode}
+                  className={cn('h-4 w-4', copiedCode && 'text-emerald-700 dark:text-emerald-300')}
+                />
+                <span>{copiedCode ? 'Copied!' : 'Copy Code'}</span>
               </Button>
             </div>
 
             <Button
               size="patient"
-              className="w-full"
+              className="group w-full"
               onClick={() => navigate('/doctor/queue')}
             >
               <span>Open Token Queue</span>
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              <ArrowRightGlideIcon className="h-5 w-5" />
             </Button>
           </Card>
         ) : (
           <Card className="p-6 sm:p-8 space-y-6">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">{t.registerTitle}</h1>
-              <p className="mt-1 text-sm text-slate-600">
+            <HumdumLogo size="lg" showFullForm />
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-5">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">{t.registerTitle}</h1>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {t.chooseRole}
               </p>
             </div>
 
-            {/* Role Toggle */}
             <div
               role="tablist"
               aria-label="Registration role"
-              className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5"
+              className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-slate-800"
             >
               <button
                 type="button"
@@ -246,13 +253,13 @@ export default function RegisterPage() {
                 aria-selected={role === 'patient'}
                 onClick={() => pickRole('patient')}
                 className={cn(
-                  'flex min-h-12 items-center justify-center gap-2 rounded-lg text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                  'group flex min-h-12 items-center justify-center gap-2 rounded-lg text-sm sm:text-base font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap',
                   role === 'patient'
-                    ? 'bg-white text-teal-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-teal-800 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 )}
               >
-                <UserRound className="h-4 w-4" aria-hidden="true" />
+                <PatientHeartIcon className="h-4.5 w-4.5" isActive={role === 'patient'} />
                 <span>{t.patient}</span>
               </button>
               <button
@@ -261,13 +268,13 @@ export default function RegisterPage() {
                 aria-selected={role === 'doctor'}
                 onClick={() => pickRole('doctor')}
                 className={cn(
-                  'flex min-h-12 items-center justify-center gap-2 rounded-lg text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                  'group flex min-h-12 items-center justify-center gap-2 rounded-lg text-sm sm:text-base font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap',
                   role === 'doctor'
-                    ? 'bg-white text-teal-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-teal-800 shadow-xs dark:bg-slate-900 dark:text-teal-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                 )}
               >
-                <Stethoscope className="h-4 w-4" aria-hidden="true" />
+                <DoctorStethoscopeIcon className="h-4.5 w-4.5" isActive={role === 'doctor'} />
                 <span>{t.doctor}</span>
               </button>
             </div>
@@ -275,8 +282,8 @@ export default function RegisterPage() {
             {activeError ? <ErrorAlert error={activeError} /> : null}
 
             {google ? (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900">
-                <BadgeCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
+                <CheckDrawIcon className="h-5 w-5 shrink-0" isActive />
                 <span className="font-semibold break-all">{t.googleAccount}: {google.email}</span>
                 <button type="button" onClick={() => setGoogle(null)} className="font-medium underline underline-offset-4 cursor-pointer">
                   {t.useOther}
@@ -286,7 +293,7 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => pickRole(google.otherRole)}
-                    className="min-h-11 rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white cursor-pointer"
+                    className="min-h-11 rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white cursor-pointer dark:bg-teal-600"
                   >
                     {t.signIn}: {google.otherRole === 'doctor' ? t.doctor : t.patient}
                   </button>
@@ -295,7 +302,7 @@ export default function RegisterPage() {
             ) : googleOn ? (
               <div className="space-y-4">
                 {role === 'doctor' ? (
-                  <p className="text-sm text-slate-700">Doctors sign up with Google, so patients know the email is real.</p>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">Doctors sign up with Google, so patients know the email is real.</p>
                 ) : null}
                 <GoogleButton onCredential={(credential) => googleMutation.mutate({ role, credential })} />
                 {role === 'patient' ? <OrLine /> : null}
@@ -313,7 +320,7 @@ export default function RegisterPage() {
                       onChange={(e) => setPatientForm({ ...patientForm, name: e.target.value })}
                       placeholder="e.g. Rina Mondal"
                     />
-                    {errors.name ? <p className="mt-1 text-xs font-medium text-red-700">{errors.name}</p> : null}
+                    {errors.name ? <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.name}</p> : null}
                   </div>
 
                   <div>
@@ -327,23 +334,33 @@ export default function RegisterPage() {
                       placeholder="9830011223"
                       className="font-mono"
                     />
-                    {errors.phone ? <p className="mt-1 text-xs font-medium text-red-700">{errors.phone}</p> : null}
+                    {errors.phone ? <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.phone}</p> : null}
                   </div>
 
                   {google ? null : (
                   <div>
                     <Label htmlFor="pat-pin">{t.pin}</Label>
-                    <Input
-                      id="pat-pin"
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={patientForm.pin}
-                      onChange={(e) => setPatientForm({ ...patientForm, pin: e.target.value })}
-                      placeholder="••••"
-                      className="font-mono"
-                    />
-                    {errors.pin ? <p className="mt-1 text-xs font-medium text-red-700">{errors.pin}</p> : null}
+                    <div className="relative">
+                      <Input
+                        id="pat-pin"
+                        type={showSecret ? 'text' : 'password'}
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={patientForm.pin}
+                        onChange={(e) => setPatientForm({ ...patientForm, pin: e.target.value })}
+                        placeholder="••••"
+                        className="font-mono pr-12"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSecret((v) => !v)}
+                        aria-label={showSecret ? 'Hide PIN' : 'Show PIN'}
+                        className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 cursor-pointer"
+                      >
+                        {showSecret ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                      </button>
+                    </div>
+                    {errors.pin ? <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.pin}</p> : null}
                   </div>
                   )}
 
@@ -362,7 +379,7 @@ export default function RegisterPage() {
                       ))}
                     </Select>
                     {errors.preferred_language ? (
-                      <p className="mt-1 text-xs font-medium text-red-700">{errors.preferred_language}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.preferred_language}</p>
                     ) : null}
                   </div>
 
@@ -377,7 +394,7 @@ export default function RegisterPage() {
                       placeholder="e.g. Howrah"
                     />
                     {errors.home_district ? (
-                      <p className="mt-1 text-xs font-medium text-red-700">{errors.home_district}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.home_district}</p>
                     ) : null}
                   </div>
 
@@ -393,7 +410,7 @@ export default function RegisterPage() {
                       placeholder="e.g. 46"
                       className="font-mono"
                     />
-                    {errors.age ? <p className="mt-1 text-xs font-medium text-red-700">{errors.age}</p> : null}
+                    {errors.age ? <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.age}</p> : null}
                   </div>
 
                   <div>
@@ -410,12 +427,12 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                <div className="border-t border-slate-200 pt-5 space-y-4">
+                <div className="border-t border-slate-200 dark:border-slate-800 pt-5 space-y-4">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
                       {t.contactsTitle}
                     </h2>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                       {t.contactsBody}
                     </p>
                   </div>
@@ -472,7 +489,7 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
                   <label className="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
@@ -480,31 +497,36 @@ export default function RegisterPage() {
                       onChange={(e) =>
                         setPatientForm({ ...patientForm, consent: e.target.checked })
                       }
-                      className="mt-1 h-5 w-5 rounded border-slate-300 text-teal-700 focus:ring-teal-700"
+                      className="mt-1 h-5 w-5 rounded border-slate-300 text-teal-700 focus:ring-teal-700 dark:border-slate-600"
                     />
-                    <span className="text-sm text-slate-700 leading-relaxed">
+                    <span className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                       {t.consentText}
                       {langCode !== 'en' ? (
-                        <span lang="en" className="mt-1 block text-xs text-slate-500">{getPatientStrings('en').consentText}</span>
+                        <span lang="en" className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{getPatientStrings('en').consentText}</span>
                       ) : null}
                     </span>
                   </label>
                   {errors.consent ? (
-                    <p className="mt-2 text-xs font-medium text-red-700">{errors.consent}</p>
+                    <p className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">{errors.consent}</p>
                   ) : null}
                 </div>
 
                 <HumanCheck key={checkNo} onToken={setCaptchaToken} />
-                {errors.human ? <p role="alert" className="text-sm font-medium text-red-700">{errors.human}</p> : null}
+                {errors.human ? <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300 motion-safe:animate-shake">{errors.human}</p> : null}
 
                 <Button
                   type="submit"
                   size="patient"
-                  className="w-full"
+                  className="group w-full"
                   disabled={patientMutation.isPending}
                 >
+                  {patientMutation.isPending ? (
+                    <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
+                  ) : null}
                   <span>{patientMutation.isPending ? t.creatingAccount : t.createAccount}</span>
-                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  {!patientMutation.isPending ? (
+                    <ArrowRightGlideIcon className="h-5 w-5" />
+                  ) : null}
                 </Button>
               </form>
             ) : doctorNeedsGoogle ? null : (
@@ -518,7 +540,7 @@ export default function RegisterPage() {
                       onChange={(e) => setDoctorForm({ ...doctorForm, name: e.target.value })}
                       placeholder="e.g. Dr. Ananya Sen"
                     />
-                    {errors.name ? <p className="mt-1 text-xs font-medium text-red-700">{errors.name}</p> : null}
+                    {errors.name ? <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.name}</p> : null}
                   </div>
 
                   {google ? null : (
@@ -531,22 +553,33 @@ export default function RegisterPage() {
                       onChange={(e) => setDoctorForm({ ...doctorForm, email: e.target.value })}
                       placeholder="doctor@hospital.org"
                     />
-                    {errors.email ? <p className="mt-1 text-xs font-medium text-red-700">{errors.email}</p> : null}
+                    {errors.email ? <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.email}</p> : null}
                   </div>
                   )}
 
                   {google ? null : (
                   <div>
                     <Label htmlFor="doc-password">Password</Label>
-                    <Input
-                      id="doc-password"
-                      type="password"
-                      value={doctorForm.password}
-                      onChange={(e) => setDoctorForm({ ...doctorForm, password: e.target.value })}
-                      placeholder="Minimum 8 characters"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="doc-password"
+                        type={showSecret ? 'text' : 'password'}
+                        value={doctorForm.password}
+                        onChange={(e) => setDoctorForm({ ...doctorForm, password: e.target.value })}
+                        placeholder="Minimum 8 characters"
+                        className="pr-12"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowSecret((v) => !v)}
+                        aria-label={showSecret ? 'Hide password' : 'Show password'}
+                        className="absolute right-1 top-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 cursor-pointer"
+                      >
+                        {showSecret ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                      </button>
+                    </div>
                     {errors.password ? (
-                      <p className="mt-1 text-xs font-medium text-red-700">{errors.password}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.password}</p>
                     ) : null}
                   </div>
                   )}
@@ -560,7 +593,7 @@ export default function RegisterPage() {
                       placeholder="e.g. District Sadar Hospital"
                     />
                     {errors.hospital ? (
-                      <p className="mt-1 text-xs font-medium text-red-700">{errors.hospital}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.hospital}</p>
                     ) : null}
                   </div>
 
@@ -573,13 +606,13 @@ export default function RegisterPage() {
                       placeholder="e.g. General Medicine OPD"
                     />
                     {errors.department ? (
-                      <p className="mt-1 text-xs font-medium text-red-700">{errors.department}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">{errors.department}</p>
                     ) : null}
                   </div>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-slate-800 mb-2">
+                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
                     Languages Spoken
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -589,10 +622,10 @@ export default function RegisterPage() {
                         <label
                           key={lang.code}
                           className={cn(
-                            'flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-sm cursor-pointer transition-colors',
+                            'flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-sm cursor-pointer transition-colors duration-150',
                             checked
-                              ? 'border-teal-700 bg-teal-50 text-teal-900 font-semibold'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                              ? 'border-teal-600 bg-teal-50 text-teal-900 font-semibold dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200'
+                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
                           )}
                         >
                           <input
@@ -607,21 +640,26 @@ export default function RegisterPage() {
                     })}
                   </div>
                   {errors.languages_spoken ? (
-                    <p className="mt-1.5 text-xs font-medium text-red-700">{errors.languages_spoken}</p>
+                    <p className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-300">{errors.languages_spoken}</p>
                   ) : null}
                 </div>
 
                 <HumanCheck key={checkNo} onToken={setCaptchaToken} />
-                {errors.human ? <p role="alert" className="text-sm font-medium text-red-700">{errors.human}</p> : null}
+                {errors.human ? <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300 motion-safe:animate-shake">{errors.human}</p> : null}
 
                 <Button
                   type="submit"
                   size="patient"
-                  className="w-full"
+                  className="group w-full"
                   disabled={doctorMutation.isPending}
                 >
+                  {doctorMutation.isPending ? (
+                    <LoaderCircle className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
+                  ) : null}
                   <span>{doctorMutation.isPending ? 'Creating Profile...' : 'Register & Generate Doctor Code'}</span>
-                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  {!doctorMutation.isPending ? (
+                    <ArrowRightGlideIcon className="h-5 w-5" />
+                  ) : null}
                 </Button>
               </form>
             )}

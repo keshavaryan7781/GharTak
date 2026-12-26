@@ -122,6 +122,7 @@ export function useSpeechOut() {
                 if (!isCurrent()) return undefined;
                 player.onended = () => setSpeaking(false, null, '');
                 player.src = url;
+                player.playbackRate = useVisitUIStore.getState().speechRate;
                 return player.play();
               })
               .catch(() => {
@@ -148,7 +149,7 @@ export function useSpeechOut() {
               const utterance = new window.SpeechSynthesisUtterance(part);
               utterance.lang = voice.lang;
               utterance.voice = voice;
-              utterance.rate = 0.92;
+              utterance.rate = useVisitUIStore.getState().speechRate < 1 ? 0.8 : 0.92;
               let startedAt = null;
               let done = false;
               const finish = (failed) => {

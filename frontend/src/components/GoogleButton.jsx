@@ -68,19 +68,18 @@ export function GoogleButton({ onCredential }) {
   return (
     <>
       <div ref={boxRef} className="flex min-h-11 justify-center" />
-      {failed ? <p role="alert" className="text-sm font-medium text-red-800">Google sign-in could not load. Please check your internet.</p> : null}
+      {failed ? <p role="alert" className="text-sm font-medium text-red-800 dark:text-red-300">Google sign-in could not load. Please check your internet.</p> : null}
     </>
   );
 }
 
-/** "or" line between Google and the other way in. */
 export function OrLine() {
   const { t } = useUiLang();
   return (
-    <div className="flex items-center gap-3 text-sm text-slate-500">
-      <span className="h-px flex-1 bg-slate-200" />
+    <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+      <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
       <span>{t.or}</span>
-      <span className="h-px flex-1 bg-slate-200" />
+      <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
     </div>
   );
 }

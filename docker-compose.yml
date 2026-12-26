@@ -1,4 +1,4 @@
-# GharTak: one command starts everything.  docker compose up --build   then open http://localhost:3000
+# HUMDUM: one command starts everything.  docker compose up --build   then open http://localhost:3000
 # Works with no .env and no keys (demo mode). Put GEMINI_API_KEY in a .env file next to this one for real AI.
 services:
   mongo:

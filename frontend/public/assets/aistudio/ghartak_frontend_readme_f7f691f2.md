@@ -1,6 +1,6 @@
-# GharTak — Frontend (MVP Prototype)
+# HUMDUM — Frontend (MVP Prototype)
 
-A local, voice-first React frontend for the **GharTak** healthcare communication prototype. Connects to the FastAPI backend to guide patients and doctors through the core consultation loop: **Auth → Doctor Code Join → Symptom Intake & Read-Back → Doctor Plan & Approval → Plan Playback, Quick Check & Acceptance → Printable Documents**.
+A local, voice-first React frontend for the **HUMDUM** healthcare communication prototype. Connects to the FastAPI backend to guide patients and doctors through the core consultation loop: **Auth → Doctor Code Join → Symptom Intake & Read-Back → Doctor Plan & Approval → Plan Playback, Quick Check & Acceptance → Printable Documents**.
 
 ---
 
