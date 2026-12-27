@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from './store/useAuthStore.js';
 
+import { AiAccessBox } from './components/AiAccessBox.jsx';
 import LoginPage from './pages/auth/LoginPage.jsx';
 import RegisterPage from './pages/auth/RegisterPage.jsx';
 
@@ -41,6 +42,7 @@ function RoleGuard({ allowedRole, children }) {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <AiAccessBox />
       <BrowserRouter>
         <Routes>
           {/* Auth Screens */}

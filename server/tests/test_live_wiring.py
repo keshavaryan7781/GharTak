@@ -2,7 +2,7 @@
 Proves every prompt is built, sent with the right model tier, and carries the safety rules."""
 import pytest
 
-from app import ai, gemini, mock_ai
+from app import gemini, mock_ai
 from app.mock_ai import demo
 from app.schemas import (DoctorPlan, IntakeResult, PatientPlanDraft, ReadbackResult, TeachbackDraft,
                          VisitDocuments)
@@ -28,7 +28,7 @@ def fake_gemini(monkeypatch):
         if model_cls is VisitDocuments:
             return mock_ai.write_documents()
 
-    monkeypatch.setattr(ai.settings, "llm_mode", "live")
+    monkeypatch.setattr(gemini.settings, "llm_mode", "live")
     monkeypatch.setattr(gemini, "generate", fake_generate)
     return calls
 

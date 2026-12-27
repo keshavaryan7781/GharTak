@@ -9,6 +9,7 @@ Patient text is never logged.
 """
 import asyncio
 import logging
+from contextvars import ContextVar
 from typing import Literal, TypeVar
 
 import httpx2
@@ -26,16 +27,54 @@ ROUND_PAUSE_S = 1.5  # all models busy: overloads often pass within seconds, so 
 BUSY = {429, 500, 502, 503, 504}  # Gemini is overloaded, out of quota or failing: try the next model
 log = logging.getLogger("ghartak.ai")
 _client = None
+# Set for one request only, by access.py
+visitor_client: ContextVar[genai.Client | None] = ContextVar("visitor_client", default=None)
+sample_visit: ContextVar[bool] = ContextVar("sample_visit", default=False)
+
+
+def refused_key_error() -> ApiError:
+    return ApiError(403, "AI_KEY_INVALID", "Google did not accept this Gemini key. Please check it, or paste a new one.")
+
+
+def live() -> bool:
+    """Real AI for this request? False = the prepared answers of the demo case."""
+    if visitor_client.get():
+        return True
+    return settings.ai_mode == "live" and not sample_visit.get()
+
+
+def new_client(key: str) -> genai.Client:
+    # attempts=1: no hidden SDK retries; our own deadline and fallback list stay in charge
+    return genai.Client(api_key=key, http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1)))
+
+
+def key_refused(e: Exception) -> bool:
+    """Google's two APIs report a bad key in different classes. The message is only read here, never logged."""
+    code = getattr(e, "code", None) or getattr(e, "status_code", None)
+    return code in (401, 403) or (code == 400 and "API_KEY_INVALID" in str(e))
+
+
+async def check_key(key: str) -> None:
+    visitor = new_client(key)
+    try:
+        await asyncio.wait_for(visitor.aio.models.list(config={"page_size": 1}), 10)
+    except Exception as e:
+        if key_refused(e):
+            raise refused_key_error()
+        log.warning("key check: %s", type(e).__name__)
+        raise ApiError(503, "AI_UNAVAILABLE", "Could not check the key with Google. Please try again in a minute.")
+    finally:
+        await visitor.aio.aclose()
 
 
 def client() -> genai.Client:
     global _client
+    if visitor := visitor_client.get():
+        return visitor
     if _client is None:
         if not settings.gemini_api_key:
             raise ApiError(503, "AI_UNAVAILABLE", "GEMINI_API_KEY is not set on the server.")
-        # attempts=1: no hidden SDK retries; our own deadline and fallback list stay in charge
-        _client = genai.Client(api_key=settings.gemini_api_key,
-                               http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1)))
+        _client = new_client(settings.gemini_api_key)
     return _client
 
 
@@ -81,6 +120,8 @@ async def generate(prompt: str, model_cls: type[T], tier: Literal["fast", "stron
             continue
         except errors.APIError as e:
             log.warning("gemini %s: HTTP %s", model, e.code)
+            if visitor_client.get() and key_refused(e):
+                raise refused_key_error()
             last_failure = "busy"
             if e.code == 429 and len(models) > 1:  # out of quota: asking this model again now is useless
                 models.pop(i)

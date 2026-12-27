@@ -12,7 +12,8 @@
       "llmMode": "mock",
       "aiKeySet": true,
       "googleClientId": "",
-      "voiceLanguages": []
+      "voiceLanguages": [],
+      "accessCodeNeeded": false
     }
   }
 }

@@ -2,6 +2,8 @@ from beanie.operators import In
 from fastapi import APIRouter, Depends, Response
 
 from app.auth import current_user
+from app.config import settings
+from app.demo import PATIENT_PHONE
 from app.errors import ApiError
 from app.models import Doctor, Patient, Visit
 from app.schemas import JoinVisit
@@ -27,7 +29,10 @@ async def join_visit(body: JoinVisit, response: Response, patient: Patient = Dep
         raise ApiError(404, "DOCTOR_CODE_NOT_FOUND", "No doctor has this code. Please check the code on the door.")
 
     # Joining twice (double tap, app reopened) returns the same open visit instead of a second token.
-    visit = await Visit.find_one(Visit.patient_id == patient.id, Visit.doctor_id == doctor.id, In(Visit.status, OPEN_STATUSES))
+    # On a public site many visitors share the sample patient: each gets a new visit, never a stranger's half-finished one.
+    shared = settings.access_code and patient.phone == PATIENT_PHONE
+    visit = None if shared else await Visit.find_one(
+        Visit.patient_id == patient.id, Visit.doctor_id == doctor.id, In(Visit.status, OPEN_STATUSES))
     if visit:
         response.status_code = 200
     else:

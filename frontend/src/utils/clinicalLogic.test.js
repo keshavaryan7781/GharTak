@@ -16,6 +16,12 @@ import {
   validateRegistration,
 } from './clinicalLogic.js';
 
+test('a refused AI key says why instead of "something went wrong"', () => {
+  const mapped = mapApiError({ status: 403, code: 'AI_KEY_INVALID', message: 'Google did not accept this Gemini key.' });
+  assert.equal(mapped.title, 'Choose how to use the AI');
+  assert.equal(mapped.message, 'Google did not accept this Gemini key.');
+});
+
 test('canPatientViewPlan strictly blocks unapproved plans', () => {
   assert.equal(canPatientViewPlan(null), false);
   assert.equal(

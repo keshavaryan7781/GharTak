@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, Request
 
 from app import ai
+from app.access import visit_ai_access
 from app.auth import current_user
 from app.errors import ApiError
 from app.limiter import limiter
@@ -17,7 +18,7 @@ PLAN_EDITABLE = ("waiting", "summary_ready", "in_consultation", "plan_draft", "p
 
 
 # ---------- Stage 1: before the OPD (patient)
-@router.post("/intake")
+@router.post("/intake", dependencies=[Depends(visit_ai_access)])
 @limiter.limit(AI_LIMIT)
 async def tell_story(request: Request, body: StoryIn, visit: Visit = Depends(visit_for), _: Patient = Depends(require_patient)):
     """P1 + P2. The first story and every correction come here; the server keeps all of them."""
@@ -75,7 +76,7 @@ async def set_plan(visit: Visit, plan: DoctorPlan, source: str, dictation: str |
         raise ApiError(422, "PLAN_MISMATCH", issues)
 
 
-@router.post("/plan/dictation")
+@router.post("/plan/dictation", dependencies=[Depends(visit_ai_access)])
 @limiter.limit(AI_LIMIT)
 async def dictate_plan(request: Request, body: DictationIn, visit: Visit = Depends(visit_for), _: Doctor = Depends(require_doctor)):
     """P4 + P6. The doctor's spoken plan becomes a structured table plus the patient's version."""
@@ -85,7 +86,7 @@ async def dictate_plan(request: Request, body: DictationIn, visit: Visit = Depen
     return visit_view(visit, "doctor")
 
 
-@router.patch("/plan")
+@router.patch("/plan", dependencies=[Depends(visit_ai_access)])
 @limiter.limit(AI_LIMIT)
 async def edit_plan(request: Request, body: PlanEdit, visit: Visit = Depends(visit_for), _: Doctor = Depends(require_doctor)):
     """The doctor saves the edited table. The patient version is regenerated from the new numbers."""
@@ -117,7 +118,7 @@ async def plan_played(visit: Visit = Depends(visit_for), _: Patient = Depends(re
     return {"timesPlayed": visit.acceptance.times_played}
 
 
-@router.post("/quick-check")
+@router.post("/quick-check", dependencies=[Depends(visit_ai_access)])
 @limiter.limit(AI_LIMIT)
 async def quick_check(request: Request, body: QuickCheckIn, visit: Visit = Depends(visit_for), _: Patient = Depends(require_patient)):
     """P7. The patient says the plan back; every item is checked; wrong ones are re-explained."""
@@ -144,7 +145,7 @@ async def accept_plan(visit: Visit = Depends(visit_for), _: Patient = Depends(re
 
 
 # ---------- Stage 4: end of visit
-@router.post("/documents")
+@router.post("/documents", dependencies=[Depends(visit_ai_access)])
 @limiter.limit(AI_LIMIT)
 async def make_documents(request: Request, visit: Visit = Depends(visit_for), user: Doctor | Patient = Depends(current_user)):
     """P12. Local-doctor letter, ASHA report, patient schedule, only from approved content."""

@@ -423,6 +423,7 @@ export default function PlanEditorPage() {
               <form onSubmit={handleGenerateFromDictation} className="space-y-3">
                 <VoiceTextarea
                   id="doctor-plan-dictation"
+                  sampleWords={(s) => s.dictation}
                   label="Clinical Plan Dictation"
                   value={dictationText}
                   onChange={(e) => setDictationText(e.target.value)}

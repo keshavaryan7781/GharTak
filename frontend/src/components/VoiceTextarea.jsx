@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LoaderCircle, Square, X } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
+import { LoaderCircle, Square, TextCursorInput, X } from 'lucide-react';
+import { getSampleWords } from '../api/endpoints.js';
 import { useSpeechIn } from '../hooks/useSpeechIn.js';
+import { useAiAccessStore } from '../store/useAiAccessStore.js';
 import { MicWaveIcon } from './icons/index.js';
 import { cn } from '../lib/utils.js';
 import { getPatientStrings } from '../utils/clinicalLogic.js';
@@ -19,6 +22,7 @@ export function VoiceTextarea({
   large = true,
   disabled = false,
   lang = 'en',
+  sampleWords, // (words) => the sample text for this box; shown instead of the mic in a sample visit
   className,
   ...props
 }) {
@@ -29,6 +33,11 @@ export function VoiceTextarea({
   const mic = useSpeechIn((text) => {
     const before = (textareaRef.current?.value || '').trim();
     onChange({ target: { value: before ? `${before} ${text}` : text } });
+  });
+  const sampleVisit = useAiAccessStore((s) => s.mode === 'sample') && Boolean(sampleWords);
+  const fillSample = useMutation({
+    mutationFn: getSampleWords,
+    onSuccess: (words) => onChange({ target: { value: sampleWords(words) } }),
   });
   const recording = mic.status === 'recording';
   const writing = mic.status === 'writing';
@@ -58,8 +67,8 @@ export function VoiceTextarea({
 
       <button
         type="button"
-        onClick={recording ? mic.stop : mic.start}
-        disabled={disabled || writing}
+        onClick={sampleVisit ? () => fillSample.mutate() : recording ? mic.stop : mic.start}
+        disabled={disabled || writing || fillSample.isPending}
         className={cn(
           'group inline-flex w-full items-center justify-center gap-3 rounded-2xl font-semibold text-white transition-all duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400 disabled:cursor-wait disabled:opacity-70 disabled:active:scale-100',
           large ? 'min-h-16 px-5 py-4 text-xl' : 'min-h-12 px-4 py-2.5 text-base sm:w-auto',
@@ -69,15 +78,20 @@ export function VoiceTextarea({
           indic && 'indic-text'
         )}
       >
-        {writing ? (
+        {sampleVisit ? (
+          <TextCursorInput className="h-6 w-6 shrink-0" aria-hidden="true" />
+        ) : writing ? (
           <LoaderCircle className="h-6 w-6 shrink-0 animate-spin" aria-hidden="true" />
         ) : recording ? (
           <Square className="h-5 w-5 shrink-0 animate-pulse fill-current" aria-hidden="true" />
         ) : (
           <MicWaveIcon isActive={focused} className="h-6 w-6 shrink-0" />
         )}
-        <span aria-live="polite">{writing ? t.micWriting : recording ? t.micStop : t.micStart}</span>
+        <span aria-live="polite">{sampleVisit ? 'Use the sample words' : writing ? t.micWriting : recording ? t.micStop : t.micStart}</span>
       </button>
+      {fillSample.isError ? (
+        <p role="alert" className="text-base font-medium text-red-800 dark:text-red-300">{fillSample.error.message}</p>
+      ) : null}
       {mic.error ? (
         <p role="alert" className={cn('text-base font-medium text-red-800 dark:text-red-300', indic && 'indic-text')}>
           {t[mic.error]}

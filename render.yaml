@@ -17,6 +17,8 @@ services:
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false
+      - key: ACCESS_CODE # 10+ characters: only people with this code use your Gemini key
+        sync: false
       - key: MONGODB_URI
         sync: false
       - key: GOOGLE_CLIENT_ID # Sign in with Google

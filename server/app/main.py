@@ -9,6 +9,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from starlette.exceptions import HTTPException
 
+from app import access
 from app.config import settings
 from app.db import connect_db
 from app.demo import create_demo_accounts
@@ -53,7 +54,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origin.split(","),
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Content-Type", "Authorization", "X-Captcha-Token"],
+    allow_headers=["Content-Type", "Authorization", "X-Captcha-Token", "X-Gemini-Key", "X-Access-Code", "X-Sample-Visit"],
 )
 
 
@@ -90,7 +91,8 @@ async def health():
     # llmMode "mock" = no Gemini key: the screens show a "demo mode / key not set" notice
     return {"ok": True, "llmMode": settings.ai_mode, "aiKeySet": bool(settings.gemini_api_key),
             "googleClientId": settings.google_client_id,  # public by design: the Google button needs it
-            "voiceLanguages": voice_languages()}
+            "voiceLanguages": voice_languages(),
+            "accessCodeNeeded": bool(settings.access_code)}  # true = the website asks: sample, own key or code
 
 
 @app.get("/api/languages")
@@ -98,6 +100,7 @@ async def languages():
     return {"languages": [{"code": code, **info} for code, info in LANGUAGES.items()]}
 
 
+app.include_router(access.router)
 app.include_router(auth.router)
 app.include_router(visits.router)
 app.include_router(visit_steps.router)

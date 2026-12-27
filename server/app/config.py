@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     token_days: int = 30  # patients use the app at home for weeks
     google_client_id: str = ""  # Sign in with Google (not a secret); empty = email/password sign-up for doctors
     turnstile_secret: str = ""  # Cloudflare Turnstile secret key; empty = no human check at sign-in
+    access_code: str = ""  # public site: only visitors with this code use our Gemini key (access.py); empty = everyone
     seed_demo: bool = False  # create the synthetic demo accounts at startup if they don't exist
 
     @field_validator("jwt_secret")
@@ -44,6 +45,14 @@ class Settings(BaseSettings):
             return secrets.token_urlsafe(48)
         if len(value) < 32:
             raise ValueError("JWT_SECRET must be at least 32 characters")
+        return value
+
+    @field_validator("access_code")
+    @classmethod
+    def long_enough(cls, value: str) -> str:
+        value = value.strip()
+        if value and (len(value) < 10 or not value.isascii()):
+            raise ValueError("ACCESS_CODE must be at least 10 plain letters or digits")
         return value
 
     @property

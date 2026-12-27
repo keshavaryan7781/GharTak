@@ -38,6 +38,8 @@ Recreate them any time with `python -m scripts.seed` (also deletes their old vis
 |---|---|---|---|---|
 | `GET /api/health` | anyone | | | 01 |
 | `GET /api/languages` | anyone | | | 02 |
+| `POST /api/ai-access` (headers below) → `{ok}` or 403 | anyone (max 10/min) | | | - |
+| `GET /api/sample` → `{story, dictation, recall}` | anyone | | | - |
 | `POST /api/auth/register/doctor` | new doctor | | | 03 |
 | `POST /api/auth/register/patient` | new patient / help desk | | | 04 |
 | `POST /api/auth/login` | both (max 5/min) | | | 05-07 |
@@ -81,6 +83,14 @@ Example numbers refer to files in `examples/` (`NN_name.json`). Files ending in 
   - "Yes, I understood" (`/accept`) works only when `allHighSeverityCorrect` is true (otherwise 409 `QUICK_CHECK_NEEDED`).
 - **Documents:** three texts to print. `localDoctorLetterDoctorLang` (doctor's language), `ashaReportPatientLang` and `patientSchedulePatientLang` (patient's language).
 
+## Public site: who pays for the AI
+
+When `accessCodeNeeded` in `/api/health` is true, every AI and voice call needs **one** of these headers (otherwise 403 `AI_KEY_NEEDED`). The website asks once per tab and keeps the answer in `sessionStorage`:
+
+- `X-Gemini-Key: <key>`: the visitor's own key, used for that request only, never stored or logged.
+- `X-Access-Code: <code>`: invited people, who use the server's key.
+- `X-Sample-Visit: 1`: ready-made answers, only between the sample patient and the sample doctor.
+
 ## Error codes
 
 | HTTP | `error` | Meaning / what to show |
@@ -90,6 +100,7 @@ Example numbers refer to files in `examples/` (`NN_name.json`). Files ending in 
 | 401 | `UNAUTHORIZED` | Not logged in or token expired: go to login |
 | 401 | `WRONG_LOGIN` | Wrong phone/email or PIN/password |
 | 403 | `FORBIDDEN` | Wrong role, or not your visit |
+| 403 | `AI_KEY_NEEDED`, `AI_KEY_INVALID`, `ACCESS_CODE_WRONG`, `SAMPLE_ONLY` | Open the "how would you like to try it" box and show `detail` |
 | 404 | `NOT_FOUND`, `DOCTOR_CODE_NOT_FOUND` | No such visit / no doctor with that code |
 | 409 | `ALREADY_REGISTERED` | Phone or email already has an account |
 | 400 | `GOOGLE_REQUIRED` | New doctors must sign up with Google (when `googleClientId` in `/api/health` is set) |

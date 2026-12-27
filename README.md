@@ -153,6 +153,7 @@ Open **http://localhost:3000**. That's it.
 
 - **No `.env` and no API key needed.** Without a key the app runs in **demo mode**: every screen works, AI answers are fixed sample answers (the Bengali demo case), and a banner says *"Demo mode: no Gemini API key set"*.
 - **Real AI:** create a `.env` file next to `docker-compose.yml` (copy `.env.example`) with `GEMINI_API_KEY=your_key`, then run `docker compose up --build` again.
+- **Putting it online:** set `ACCESS_CODE` so strangers can't use up your Gemini quota. A small box then asks each visitor to choose: the sample visit (ready-made answers), their own Gemini key (kept only in their browser tab), or your access code.
 - **Demo logins (synthetic, created automatically):** doctor `doctor@demo.test` / `demo-doctor-1` (doctor code `DR-DEMO1`); patient `9000000001` / PIN `1234`. Or register new accounts.
 - Use a normal window for the doctor and a private/incognito window for the patient to run both sides at once.
 - Stop with `Ctrl + C`, or `docker compose down`. Port 3000 busy? `WEB_PORT=3100 docker compose up --build`.

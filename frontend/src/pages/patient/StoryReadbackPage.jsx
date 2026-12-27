@@ -171,6 +171,7 @@ export default function StoryReadbackPage() {
 
                 <VoiceTextarea
                   id="patient-story-textarea"
+                  sampleWords={(s) => s.story}
                   lang={langCode}
                   label={langCode === 'en' ? 'Your Symptoms' : `${t.storyTitle}`}
                   value={rawText}

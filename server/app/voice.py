@@ -55,7 +55,7 @@ def voice_languages() -> list[str]:
 
 async def _first_that_works(models: str, seconds: int, call):
     """Try each model in the comma-separated list; an ApiError if none answers."""
-    if settings.ai_mode != "live":
+    if not gemini.live():
         raise ApiError(503, "VOICE_UNAVAILABLE", "Voice needs GEMINI_API_KEY on the server.")
     for model in filter(None, (m.strip() for m in models.split(","))):
         try:
@@ -66,6 +66,8 @@ async def _first_that_works(models: str, seconds: int, call):
         except ApiError:
             raise
         except Exception as e:  # the SDK's two APIs raise unrelated error classes; any failure means: try the next model
+            if gemini.visitor_client.get() and gemini.key_refused(e):
+                raise gemini.refused_key_error()
             code = getattr(e, "status_code", None) or getattr(e, "code", "")
             log.warning("%s: %s %s", model, type(e).__name__, code)  # never the message: it may hold patient text
     raise ApiError(503, "VOICE_UNAVAILABLE", "The voice service is busy. Please try again in a minute.")

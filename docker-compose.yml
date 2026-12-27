@@ -18,6 +18,7 @@ services:
       DB_NAME: ghartak
       LLM_MODE: ${LLM_MODE:-auto}          # auto = real Gemini if GEMINI_API_KEY is set, otherwise demo answers
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ACCESS_CODE: ${ACCESS_CODE:-}        # set = visitors choose: sample, own Gemini key, or this code
       JWT_SECRET: ${JWT_SECRET:-}          # empty = random per start (logins reset on restart)
       SEED_DEMO: "true"                    # synthetic demo logins: doctor@demo.test / demo-doctor-1, 9000000001 / 1234
       ALLOWED_ORIGIN: http://localhost:3000

@@ -95,6 +95,10 @@ export function mapApiError(error) {
     return { code, status, severity: 'error', title: 'Could not sign you in', message: rawMessage, retryable: false, blocksApproval: false };
   }
 
+  if (['AI_KEY_NEEDED', 'AI_KEY_INVALID', 'ACCESS_CODE_WRONG', 'SAMPLE_ONLY'].includes(code)) {
+    return { code, status, severity: 'warning', title: 'Choose how to use the AI', message: rawMessage, retryable: true, blocksApproval: false };
+  }
+
   if (code === 'INVALID_STATUS' || status === 409) {
     return {
       code: 'INVALID_STATUS',

@@ -1,4 +1,5 @@
 import { useAuthStore } from '../store/useAuthStore.js';
+import { aiAccessHeaders, useAiAccessStore } from '../store/useAiAccessStore.js';
 import { mapApiError } from '../utils/clinicalLogic.js';
 
 // Empty = same address as the page (Docker: nginx on port 3000 forwards /api to the server).
@@ -6,6 +7,8 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, 
 // The in-browser fake backend (localEngine.js) invents clinical content and skips every server safety check.
 // It runs ONLY when explicitly switched on for offline UI work, never as a silent fallback.
 const USE_LOCAL_ENGINE = import.meta.env.VITE_USE_LOCAL_ENGINE === 'true';
+// The server wants another choice in the AI box (AiAccessBox.jsx).
+const AI_ACCESS_CODES = ['AI_KEY_NEEDED', 'AI_KEY_INVALID', 'ACCESS_CODE_WRONG', 'SAMPLE_ONLY'];
 const TIMEOUT_MS = 90000; // one step can need up to 3 AI calls (each capped at 27 s on the server)
 
 export class ApiClientError extends Error {
@@ -44,6 +47,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
       headers: {
         ...(body !== undefined ? { 'Content-Type': isBlob ? body.type : 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...aiAccessHeaders(),
         ...headers,
       },
       body: body === undefined || isBlob ? body : JSON.stringify(body),
@@ -62,6 +66,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {} } = 
   if (response.ok && contentType.startsWith('audio/')) return response.blob();
   const data = contentType.includes('application/json') ? await response.json() : null;
   if (!response.ok) {
+    if (AI_ACCESS_CODES.includes(data?.error) && path !== '/api/ai-access') useAiAccessStore.getState().ask(data.detail);
     throw new ApiClientError({
       status: response.status,
       code: data?.error || '',

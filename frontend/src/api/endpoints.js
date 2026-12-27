@@ -12,6 +12,7 @@ import {
   toUiUser,
   toUiVisit,
 } from './adapter.js';
+import { aiAccessHeaders } from '../store/useAiAccessStore.js';
 import { useAuthStore } from '../store/useAuthStore.js';
 
 // Every function here speaks the backend contract (contract/README.md) on the wire
@@ -32,6 +33,19 @@ async function step(visitId, path, options) {
 // ---------- Auth & reference
 export function getHealth() {
   return apiRequest('/api/health');
+}
+
+/** Fails with a clear message if the Gemini key or access code does not work. */
+export async function checkAiAccess(mode, secret) {
+  if (!/^[\x21-\x7e]+$/.test(secret)) { // a browser refuses to send anything else in a header
+    throw new ApiClientError({ status: 400, code: 'BAD_REQUEST', message: 'Please paste only the key or code: no spaces or other letters.' });
+  }
+  return apiRequest('/api/ai-access', { method: 'POST', headers: aiAccessHeaders({ mode, secret }) });
+}
+
+/** What the sample patient and doctor say: { story, dictation, recall: [with mistakes, all correct] } */
+export function getSampleWords() {
+  return apiRequest('/api/sample');
 }
 
 export async function getLanguages() {

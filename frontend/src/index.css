@@ -45,6 +45,26 @@
   }
 }
 
+/* Hum, the mascot in the welcome box (HumMascot.jsx) */
+@keyframes hum-float {
+  50% { transform: translateY(-4px); }
+}
+@keyframes hum-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes hum-wave {
+  0%, 60%, 100% { transform: translateY(0); }
+  70%, 90% { transform: translate(2px, -14px); }
+  80% { transform: translate(-3px, -11px); }
+}
+.hum-float { animation: hum-float 3s ease-in-out infinite; }
+.hum-blink { animation: hum-blink 4s linear infinite; transform-origin: 50px 39px; }
+.hum-wave { animation: hum-wave 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hum-float, .hum-blink, .hum-wave { animation: none; }
+}
+
 @keyframes shake {
   0%, 100% {
     transform: translateX(0);
